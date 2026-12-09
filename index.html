@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>i Coach | Ihsan Coach — Interactive Learning Platform</title>
+
+  <!-- Google Fonts: Cairo, Tajawal, Amiri, Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slateDark: '#1E2C32',
+            slateSub: '#26363D',
+            slateAccent: '#2F3E46',
+            goldRoyal: '#B38E44',
+            goldHover: '#9A7835',
+            goldTint: '#FBF7EE',
+            creamBg: '#FAF8F4',
+            cardBorder: '#EAE4D8',
+            inkMain: '#1E2C32',
+            inkMuted: '#52646D'
+          },
+          fontFamily: {
+            ar: ['Cairo', 'Tajawal', 'sans-serif'],
+            en: ['Plus Jakarta Sans', 'sans-serif'],
+            quran: ['Amiri', 'serif']
+          },
+          boxShadow: {
+            card: '0 4px 20px -2px rgba(30, 44, 50, 0.06)',
+            soft: '0 12px 32px -6px rgba(30, 44, 50, 0.14)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #FAF8F4;
+      color: #1E2C32;
+      overflow-x: hidden;
+    }
+    html[lang="ar"] body { font-family: 'Cairo', 'Tajawal', sans-serif; }
+    html[lang="en"] body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-quran { font-family: 'Amiri', serif; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FAF8F4; }
+    ::-webkit-scrollbar-thumb { background: #CFC5B0; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B38E44; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Smooth Fade & Anatomical Pathway Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+
+    @keyframes pathwayFlow {
+      0% { stroke-dashoffset: 32; opacity: 0.7; }
+      50% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0.7; }
+    }
+    .pathway-active {
+      stroke-dasharray: 8 4;
+      animation: pathwayFlow 1.5s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(179, 142, 68, 0.9));
+    }
+
+    @keyframes nodePulse {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(179, 142, 68, 0.55)); }
+      50% { filter: drop-shadow(0 0 12px rgba(200, 162, 82, 0.95)); }
+    }
+    .neuro-node-active { animation: nodePulse 2s infinite ease-in-out; }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #EAE4D8;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #B38E44;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(30, 44, 50, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #B38E44;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(30, 44, 50, 0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header (#1E2C32) -->
+  <header id="top-header" class="sticky top-0 z-40 bg-slateDark text-white shadow-md border-b border-goldRoyal/30"></header>
+
+  <!-- Always-Visible 6-Module Sub-Bar (#26363D) -->
+  <nav id="module-nav" class="sticky top-[62px] sm:top-[66px] z-30 bg-slateSub text-white/90 border-b border-goldRoyal/25 shadow-sm"></nav>
+
+  <!-- Main Content -->
+  <main id="main-content" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Footer -->
+  <footer id="app-footer" class="bg-white border-t border-cardBorder py-5 mt-10"></footer>
+
+  <!-- Program Map Modal (10 Sessions) -->
+  <div id="program-map-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slateDark/75 backdrop-blur-sm p-4"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 start-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-slateDark text-[#E5C985] border border-goldRoyal/50 text-xs sm:text-sm font-bold shadow-soft"></div>
+
+  <script>
+    // =========================================================================
+    // 1. OFFICIAL i Coach | Ihsan Coach INLINE SVG LOGO HELPER (ICON-ONLY)
+    // =========================================================================
+    let __logoSeq = 0;
+    function getBrandLogoSVG(sizeClass) {
+      const gid = 'icoachGrad_' + (++__logoSeq);
+      const cls = sizeClass || 'w-full h-full';
+      return `
+        <svg class="${cls}" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="i Coach Ihsan Coach Emblem">
+          <defs>
+            <linearGradient id="${gid}" x1="12" y1="50" x2="108" y2="50" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#174B4A"/>
+              <stop offset="50%" stop-color="#2D7E79"/>
+              <stop offset="100%" stop-color="#56A39B"/>
+            </linearGradient>
+          </defs>
+          <!-- Symmetrical continuous infinity-U ribbon -->
+          <path d="M35 55 C16 55, 10 41, 10 29 C10 16, 20 10, 29 14 C35 17, 38 25, 38 37 L38 58 C38 75, 47 87, 60 87 C73 87, 82 75, 82 58 L82 37 C82 25, 85 17, 91 14 C100 10, 110 16, 110 29 C110 41, 104 55, 85 55 C71 55, 63 49, 60 40 C57 49, 49 55, 35 55 Z"
+            stroke="url(#${gid})" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <!-- Central botanical stem -->
+          <path d="M60 43 L60 22" stroke="url(#${gid})" stroke-width="3.8" stroke-linecap="round"/>
+          <!-- 1 top vertical leaf -->
+          <path d="M60 8 C65 15, 65 23, 60 28 C55 23, 55 15, 60 8 Z" fill="url(#${gid})"/>
+          <!-- 2 upper angled leaves -->
+          <path d="M45 19 C51.5 18.5, 56.5 22.5, 58 29 C51.5 29.5, 46.5 25.5, 45 19 Z" fill="url(#${gid})"/>
+          <path d="M75 19 C68.5 18.5, 63.5 22.5, 62 29 C68.5 29.5, 73.5 25.5, 75 19 Z" fill="url(#${gid})"/>
+          <!-- 2 lower angled leaves -->
+          <path d="M41 33 C47.5 31.5, 53.5 34.5, 57 40.5 C50.5 42, 44.5 39, 41 33 Z" fill="url(#${gid})"/>
+          <path d="M79 33 C72.5 31.5, 66.5 34.5, 63 40.5 C69.5 42, 75.5 39, 79 33 Z" fill="url(#${gid})"/>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      lang: 'ar',
+      activeSession: 1,
+      activeModule: 1,
+      activeGoalIdx: 3,       // Default: Al-Afiyah (Wellbeing)
+      activePillarIdx: 0,     // Module 1: Spiritual Intelligence
+      boundaryAnswers: {},    // Module 2: { 0: 'red', ... }
+      reframingCaseIdx: 0,    // Module 2: Reframing Lab
+      reframingAnswers: {},   // Module 2: { '0-0': 'trad', ... }
+      expandedQuran: { 0: true }, // Module 3: Quranic Cards
+      classifierAnswers: {},  // Module 3: Spirituality vs. Religiosity
+      activeMaslow: 6,        // Module 4: Maslow Hierarchy
+      wheelScores: {
+        spiritual: 7, psychological: 6, mental: 6, physical: 6,
+        family: 7, social: 6, professional: 8, financial: 7
+      },
+      showCore4: false,       // Module 4: 4 Dimensions overlay
+      activeIceberg: 0,       // Module 4: Iceberg case
+      icebergLens: 'ihsan',   // 'surface' | 'ihsan'
+      activeNeuro: 0,         // Module 5: Neurobiology node
+      evidenceFilter: 'all',  // 'all' | 'institutions' | 'thinkers'
+      openEvidence: {},       // { 'inst-0': true, ... }
+      copiedId: null,         // Temporary copied indicator
+      activeToolkitTab: 0,    // Module 6: 0, 1, 2
+      shiftTheme: 'all'       // Module 6: Shift card filter
+    };
+
+    // =========================================================================
+    // 3. BILINGUAL CONTENT DATA
+    // =========================================================================
+    const DATA = {
+      ui: {
+        ar: {
+          brandTitle: 'i Coach | Ihsan Coach',
+          sessionSub: 'المحاضرة الأولى: أهمية البعد الروحي في حياة الإنسان',
+          sessionLabel: 'المحاضرة',
+          liveTag: 'متاح الآن',
+          soonTag: 'قريباً',
+          programMapBtn: 'خريطة البرنامج (10)',
+          mapTitle: 'خريطة برنامج i Coach | Ihsan Coach (10 محاضرات)',
+          mapSub: 'رحلة متكاملة لتأهيل الكوتش على دمج البعد الروحي بمهنية وإحسان.',
+          closeBtn: 'إغلاق',
+          moduleOf: 'الوحدة {x} من 6',
+          langToggle: 'English',
+          prevMod: 'الوحدة السابقة',
+          nextMod: 'الوحدة التالية',
+          comingHeading: 'هذه المحاضرة قيد الإعداد',
+          comingDesc: 'سيتم إضافة المحاور التفاعلية، والتمارين التطبيقية، وحقيبة أدوات الكوتش الخاصة بهذه المحاضرة في التحديث القادم لبرنامج i Coach | Ihsan Coach.',
+          trackLabel: 'مسار البرنامج (10 محاضرات):',
+          returnS1: 'العودة إلى المحاضرة الأولى (متاحة الآن)',
+          footerBrand: 'i Coach | Ihsan Coach — منصة التعلم التفاعلي للكوتشز',
+          footerNote: 'المحاضرة الأولى • دمج البعد الروحي بمهنية في الكوتشنج',
+          footerCopy: '© i Coach | Ihsan Coach — جميع الحقوق محفوظة',
+          copied: '✓ تم النسخ إلى الحافظة',
+          downloaded: '✓ تم تحميل صورة عجلة العافية (PNG)',
+          modules: [
+            { id: 1, label: '1. التأسيس والذكاء الروحي' },
+            { id: 2, label: '2. الحدود ومختبر الأسئلة' },
+            { id: 3, label: '3. العافية والتأصيل القرآني' },
+            { id: 4, label: '4. النضج وجبل الجليد' },
+            { id: 5, label: '5. البيولوجيا العصبية والأدلة' },
+            { id: 6, label: '6. حقيبة أدوات الكوتش' }
+          ]
+        },
+        en: {
+          brandTitle: 'i Coach | Ihsan Coach',
+          sessionSub: 'Session 1: The Importance of the Spiritual Dimension in Human Life',
+          sessionLabel: 'Session',
+          liveTag: 'Live Now',
+          soonTag: 'Coming Soon',
+          programMapBtn: 'Program Map (10)',
+          mapTitle: 'i Coach | Ihsan Coach Program Map (10 Sessions)',
+          mapSub: 'A comprehensive journey equipping coaches to integrate spirituality ethically and professionally.',
+          closeBtn: 'Close',
+          moduleOf: 'Module {x} of 6',
+          langToggle: 'العربية',
+          prevMod: 'Previous Module',
+          nextMod: 'Next Module',
+          comingHeading: 'This Session is Under Preparation',
+          comingDesc: 'Interactive modules, practical exercises, and coach toolkits for this session will be added in the upcoming release of the i Coach | Ihsan Coach program.',
+          trackLabel: 'Program Track (10 Sessions):',
+          returnS1: 'Return to Session 1 (Live Now)',
+          footerBrand: 'i Coach | Ihsan Coach — Interactive Coach Learning Platform',
+          footerNote: 'Session 1 • Ethical Integration of Spirituality in Coaching',
+          footerCopy: '© i Coach | Ihsan Coach — All Rights Reserved',
+          copied: '✓ Copied to clipboard',
+          downloaded: '✓ Al-Afiyah (Wellbeing) Wheel PNG downloaded',
+          modules: [
+            { id: 1, label: '1. Foundation & SQ' },
+            { id: 2, label: '2. Boundaries & Lab' },
+            { id: 3, label: '3. Al-Afiyah & Quran' },
+            { id: 4, label: '4. Maturity & Iceberg' },
+            { id: 5, label: '5. Neurobiology & Proof' },
+            { id: 6, label: '6. Coach Toolkit' }
+          ]
+        }
+      },
+
+      sessions: [
+        { id: 1, status: 'live', ar: 'أهمية البعد الروحي في حياة الإنسان', en: 'The Importance of the Spiritual Dimension in Human Life' },
+        { id: 2, status: 'soon', ar: 'المحاضرة الثانية — قيد الإعداد', en: 'Session 2 — Coming Soon' },
+        { id: 3, status: 'soon', ar: 'المحاضرة الثالثة — قيد الإعداد', en: 'Session 3 — Coming Soon' },
+        { id: 4, status: 'soon', ar: 'المحاضرة الرابعة — قيد الإعداد', en: 'Session 4 — Coming Soon' },
+        { id: 5, status: 'soon', ar: 'المحاضرة الخامسة — قيد الإعداد', en: 'Session 5 — Coming Soon' },
+        { id: 6, status: 'soon', ar: 'المحاضرة السادسة — قيد الإعداد', en: 'Session 6 — Coming Soon' },
+        { id: 7, status: 'soon', ar: 'المحاضرة السابعة — قيد الإعداد', en: 'Session 7 — Coming Soon' },
+        { id: 8, status: 'soon', ar: 'المحاضرة الثامنة — قيد الإعداد', en: 'Session 8 — Coming Soon' },
+        { id: 9, status: 'soon', ar: 'المحاضرة التاسعة — قيد الإعداد', en: 'Session 9 — Coming Soon' },
+        { id: 10, status: 'soon', ar: 'المحاضرة العاشرة — قيد الإعداد', en: 'Session 10 — Coming Soon' }
+      ],
+
+      m1: {
+        ar: {
+          pill: 'المحاضرة الأولى • 6 محاور تفاعلية',
+          title: 'التأسيس والذكاء الروحي',
+          sub: 'لماذا نُقدّر الكوتشنج؟ وكيف نبدأ رحلة الغوص في أعماقنا قبل مساعدة الآخرين؟',
+          chips: ['✦ الوعي والعلم والمهارات', '✦ الذكاء الروحي', '✦ العافية (Wellbeing) والحياة الطيبة', '✦ حقيبة أدوات الكوتش'],
+          whyTitle: 'لماذا نُقدّر الكوتشنج؟',
+          whyCards: [
+            { icon: '✨', title: 'امتياز وفرصة حقيقية', text: 'الكوتشنج ليس مجرد مهنة، بل هو امتياز إنساني ورسالة وغاية نبيلة لمرافقة الإنسان في رحلة وعيه.' },
+            { icon: '🌊', title: 'الغوص في أعماقنا أولاً', text: 'نحتاج إلى العمل على تطوير أنفسنا واكتشاف الجوانب المختلفة بداخلنا حتى نتمكن من مساعدة الآخرين بصدق.' },
+            { icon: '🧭', title: 'تطوير الذكاء الروحي والعاطفي', text: 'التميّز في الكوتشنج يتطلب الجمع بين الوعي والعلم والمهارات، وتنمية الذكاء الروحي والعاطفي لدى الكوتش.' }
+          ],
+          goalTitle: 'تأمل تفاعلي: ما هو الهدف الحقيقي الذي نساعد العميل على بلوغه؟',
+          goalSub: 'اضغط على أي مفهوم لاستكشاف الفارق بين الأهداف العابرة وبين العافية العميقة:',
+          holisticBadge: '✦ الهدف الشمولي',
+          goals: [
+            { name: 'السعادة', desc: 'شعور إيجابي جميل، لكنه غالباً ما يكون متقلباً ومرتبطاً بالظروف والأحداث الخارجية.' },
+            { name: 'المتعة', desc: 'لذة حسية مؤقتة تزول سريعاً ولا تملأ الفراغ الوجودي العميق في النفس.' },
+            { name: 'النجاح', desc: 'إنجاز خارجي مهم ومطلوب، لكنه وحده لا يمنح السلام الداخلي إذا انفصل عن المعنى.' },
+            { name: 'العافية (Wellbeing)', holistic: true, desc: 'حالة متوازنة من العيش الجيد جسدياً ونفسياً واجتماعياً وروحياً؛ وهي جوهر الحياة الطيبة.' },
+            { name: 'السكينة', desc: 'هدوء وثبات قلبي ينزل في أوقات التحدي والضغط فيحفظ توازن الإنسان.' },
+            { name: 'الطمأنينة', desc: 'استقرار داخلي عميق ينبع من الاتصال بالله واليقين بحكمته وتدبيره.' }
+          ],
+          sqTitle: 'الذكاء الروحي (Spiritual Intelligence)',
+          sqSub: 'هو أن تتحول الروحانية إلى وعي عملي وطريقة في النظر للحياة، والاختيار، والتعامل مع النفس والآخرين.',
+          promptLabel: '✦ سؤال تأمل للكوتش:',
+          prevPillar: 'السابق',
+          nextPillar: 'التالي',
+          pillars: [
+            { title: '1. الوعي بالذات', en: 'Self-Awareness', desc: 'رؤية الداخل بصدق؛ فهم الدوافع الخفية، ونقاط القوة، ومواطن الاحتياج الروحي والنفسي.', prompt: '"ما الجانب الأعمق في داخلي الذي يحتاج إلى إنصات أكبر اليوم؟"' },
+            { title: '2. المعنى والهدف', en: 'Meaning & Purpose', desc: 'ربط تفاصيل الحياة اليومية والأهداف العملية بغاية كبرى تتجاوز المادية والذات.', prompt: '"ما الرسالة التي تجعل سعيي اليومي ذا قيمة حقيقية حتى في لحظات التعب؟"' },
+            { title: '3. الانسجام مع القيم', en: 'Values Alignment', desc: 'الاتساق بين ما أؤمن به في قلبي وبين قراراتي وسلوكي اليومي مع نفسي ومع عملائي.', prompt: '"أين يظهر أكبر انسجام بين قيمي الروحية واختياراتي المهنية؟"' },
+            { title: '4. الحرية الداخلية والاختيار', en: 'Inner Freedom & Choice', desc: 'التحرر من التعلق المرهق بالنتائج أو بآراء الناس، والاختيار بوعي وتوكل.', prompt: '"ما الذي أتمسك بالسيطرة عليه، وكيف سيبدو يومي لو اخترت التوكل؟"' },
+            { title: '5. الرحمة والترابط البشري', en: 'Compassion & Connectedness', desc: 'استشعار الأخوة الإنسانية، ومرافقة العميل بقلب حاضر ورحيم خالٍ من الأحكام.', prompt: '"كيف أنعكس كمساحة آمنة ورحيمة للعميل دون أن أفرض عليه رؤيتي؟"' }
+          ]
+        },
+        en: {
+          pill: 'Session 1 • 6 Interactive Modules',
+          title: 'Foundation & Spiritual Intelligence',
+          sub: 'Why do we appreciate coaching? And how do we dive into our own depths before guiding others?',
+          chips: ['✦ Awareness, Knowledge & Skills', '✦ Spiritual Intelligence', '✦ Al-Afiyah (Wellbeing) & Good Life', '✦ Coach Toolkit'],
+          whyTitle: 'Why Appreciate Coaching?',
+          whyCards: [
+            { icon: '✨', title: 'A Privilege & Opportunity', text: 'Coaching is not merely a profession; it is a noble mission and privilege to accompany people on their journey of awareness.' },
+            { icon: '🌊', title: 'Diving Into Our Depths First', text: 'We must work on developing ourselves and exploring our inner dimensions before we can authentically help others.' },
+            { icon: '🧭', title: 'Developing Spiritual & Emotional Intelligence', text: 'Excellence in coaching unites awareness, knowledge, and skills—anchored in both emotional and spiritual intelligence.' }
+          ],
+          goalTitle: 'Interactive Reflection: What is the True Goal We Help Clients Reach?',
+          goalSub: 'Click any concept to compare fleeting outcomes with deep holistic wellbeing:',
+          holisticBadge: '✦ Holistic Goal',
+          goals: [
+            { name: 'Happiness', desc: 'A pleasant emotional state, yet often fluctuating and tied to external circumstances.' },
+            { name: 'Pleasure', desc: 'A temporary sensory delight that fades quickly and cannot fill an existential void.' },
+            { name: 'Success', desc: 'Valuable external achievement, yet insufficient for inner peace when disconnected from meaning.' },
+            { name: 'Al-Afiyah (Wellbeing)', holistic: true, desc: 'A balanced state of living well physically, psychologically, socially, and spiritually—the essence of the Good Life.' },
+            { name: 'Sakinah', desc: 'Deep tranquility and steadiness of heart that anchors a person during pressure and trials.' },
+            { name: 'Tuma\'ninah', desc: 'Profound inner reassurance rooted in connection with God and trust in His wisdom.' }
+          ],
+          sqTitle: 'Spiritual Intelligence',
+          sqSub: 'Transforming spirituality into practical awareness—a way of viewing life, making choices, and relating to oneself and others.',
+          promptLabel: '✦ Coach Reflection Prompt:',
+          prevPillar: 'Previous',
+          nextPillar: 'Next',
+          pillars: [
+            { title: '1. Self-Awareness', en: 'الوعي بالذات', desc: 'Seeing oneself honestly—understanding hidden motives, strengths, and deeper spiritual-emotional needs.', prompt: '"What deeper part of myself is asking for more honest listening today?"' },
+            { title: '2. Meaning & Purpose', en: 'المعنى والهدف', desc: 'Connecting daily actions and practical goals to a higher purpose that transcends materialism.', prompt: '"What purpose gives my daily effort real value, even during difficult seasons?"' },
+            { title: '3. Values Alignment', en: 'الانسجام مع القيم', desc: 'Living in congruence between what the heart believes and how decisions are made every day.', prompt: '"Where is the strongest alignment between my spiritual values and my coaching practice?"' },
+            { title: '4. Inner Freedom & Choice', en: 'الحرية الداخلية والاختيار', desc: 'Releasing exhausting attachment to control or approval, and choosing with awareness and trust.', prompt: '"What am I gripping too tightly, and what shifts when I practice trust?"' },
+            { title: '5. Compassion & Connectedness', en: 'الرحمة والترابط البشري', desc: 'Sensing shared humanity and holding a compassionate, non-judgmental space for clients.', prompt: '"How can I hold a truly compassionate space without imposing my own agenda?"' }
+          ]
+        }
+      },
+
+      m2: {
+        ar: {
+          title: 'المشكلة، الحدود المهنية، ومختبر إعادة صياغة الأسئلة',
+          sub: 'كيف نفتح مساحة للاستكشاف الروحي بمهنية عالية دون وعظ مباشر ودون خوف من تجاوز الحدود؟',
+          painTitle: 'المشكلة في الكوتشنج التقليدي (The Pain / WHY)',
+          painCards: [
+            { icon: '❓', title: 'الأسئلة الوجودية بلا إطار', text: 'عدم معرفة كيفية التعامل مع أسئلة مثل "لماذا أشعر أن حياتي بلا معنى؟" دون الانزلاق إلى الوعظ.' },
+            { icon: '⚖️', title: 'ثنائية التجاهل أو الاندفاع', text: 'الخوف من تجاوز الحدود المهنية يدفع البعض لتجاهل الروحانيات تماماً، بينما يندفع آخرون إليها بلا ضوابط.' },
+            { icon: '👂', title: 'الإصغاء للبعد الروحي', text: 'الحاجة لتعلّم الإصغاء للبعد الروحي والتفرقة الدقيقة بينه وبين الحل العملي المباشر.' }
+          ],
+          gateTitle: '✦ الضوابط الثلاثة لإدخال البعد الروحي في الكوتشنج مهنياً:',
+          gates: [
+            '1. إذا بادر العميل بطلبه أو أبدى استعداده الصريح.',
+            '2. إذا استأذن الكوتش وحصل على موافقة واضحة (الاستئذان).',
+            '3. إذا ذُكر البعد الروحي مسبقاً في الاتفاقية المبدئية للكوتشنج.'
+          ],
+          simTitle: 'محاكي الحدود المهنية (إشارة المرور الأخلاقية)',
+          simSub: 'اقرأ كل موقف واختر التصرف المهني الأدق بناءً على ضوابط كوتشنج الإحسان:',
+          scoreLabel: 'النتيجة:',
+          answeredLabel: 'تمت الإجابة على:',
+          resetBtn: '↺ إعادة المحاكاة',
+          sampleLabel: '💬 نموذج رد الكوتش:',
+          correctHead: '✓ إجابة دقيقة ومهنية',
+          wrongHead: '✕ انتبه للحدود المهنية',
+          legend: [
+            { key: 'green', dot: '🟢', title: 'أخضر — استكشف روحياً مباشرة', desc: 'عندما يطلب العميل ذلك صراحةً، أو يبدي استعداداً واضحاً، أو يكون البعد الروحي مُدرجاً في الاتفاقية المبدئية.' },
+            { key: 'yellow', dot: '🟡', title: 'أصفر — استأذن أولاً (الاستئذان)', desc: 'عندما تظهر إشارة وجودية أو روحية غير صريحة في جلسة تقليدية دون اتفاق مسبق.' },
+            { key: 'red', dot: '🔴', title: 'أحمر — التزم بالجانب العملي', desc: 'عندما يكون طلب العميل عملياً بحتاً دون أي إشارة روحية أو اتفاق مسبق؛ إدخال الروحانيات هنا يُعد تجاوزاً للحدود.' }
+          ],
+          btnLabels: { green: '🟢 أخضر: استكشف روحياً', yellow: '🟡 أصفر: استأذن أولاً', red: '🔴 أحمر: التزم بالعملي' },
+          scenarios: [
+            {
+              text: '1. عميل في جلسة كوتشنج مهني تقليدية يقول: «أحتاج لخطة عملية واضحة لتنظيم وقتي ومهامي حتى أحقق متطلبات الترقية خلال الربع القادم».',
+              correct: 'red',
+              fb: {
+                red: 'العميل طلب هدفاً مهنياً عملياً بحتاً دون أي إشارة روحية أو اتفاقية مسبقة؛ الالتزام بالجانب العملي يحفظ الحدود المهنية ويحترم أجندة العميل.',
+                yellow: 'لا توجد أي إشارة وجودية أو روحية في كلام العميل تستدعي الاستئذان؛ طرح البعد الروحي هنا قد يشتت الجلسة عن هدفها العملي الواضح.',
+                green: 'الدخول المباشر في البعد الروحي هنا يتجاوز الحدود المهنية لأن العميل لم يطلبه ولم يُتفق عليه مسبقاً.'
+              },
+              sample: '«ممتاز، لنحدد أولوياتك الثلاث الأهم لهذا الربع، وما العوائق العملية التي تحتاج لإزالتها.»'
+            },
+            {
+              text: '2. عميل وقّع معك مسبقاً اتفاقية «كوتشنج إحسان» التي تنص على دمج البعد الروحي، ويقول اليوم: «رغم نجاح مشروعي، أشعر بضيق وخوف مستمر من المستقبل».',
+              correct: 'green',
+              fb: {
+                green: 'البعد الروحي مُدرج صراحةً في الاتفاقية المبدئية، كما أن كلام العميل يحمل إشارة واضحة للقلق الوجودي؛ لذا يمكنك فتح مساحة استكشاف روحي مباشرة بلطف.',
+                yellow: 'الاستئذان لطيف دائماً، لكن في هذه الحالة لديك بالفعل تفويض مسبق في الاتفاقية المبدئية يتيح لك الاستكشاف الروحي مباشرة.',
+                red: 'الاكتفاء بالحلول العملية فقط هنا يتجاهل الاتفاقية المبدئية مع العميل ويترك الجذر الحقيقي لضيقه دون استكشاف.'
+              },
+              sample: '«أسمع أن النجاح الخارجي لم يهدئ هذا الخوف الداخلي؛ ما الذي تحتاجه روحك اليوم لتشعر بطمأنينة وتوكل أعمق؟»'
+            },
+            {
+              text: '3. عميل في جلسة كوتشنج تقليدية (دون اتفاق روحي مسبق) يقول: «حققت كل الأهداف التي خططت لها، لكنني أشعر بفراغ داخلي غريب وكأن لحياتي معنى مفقوداً».',
+              correct: 'yellow',
+              fb: {
+                yellow: 'هناك إشارة وجودية واضحة (الفراغ وفقدان المعنى)، لكن لا يوجد اتفاق روحي مسبق؛ لذا فإن الخطوة المهنية الأدق هي "الاستئذان" قبل استكشاف البعد الروحي.',
+                green: 'رغم وجود إشارة وجودية، إلا أن الجلسة تقليدية بلا اتفاق مسبق؛ الاندفاع المباشر دون استئذان قد يفاجئ العميل أو يتجاوز الحدود.',
+                red: 'حصر الحوار في هدف عملي جديد قد يكرر نفس دائرة الفراغ؛ من المهني أن تستأذن العميل لاستكشاف المعنى الأعمق.'
+              },
+              sample: '«أسمع سؤالاً عميقاً حول المعنى خلف هذا الفراغ؛ هل تود أن نستكشفه من زاوية روحية أعمق، أم نبقيه في إطار الأهداف العملية؟»'
+            },
+            {
+              text: '4. عميل يبادر بنفسه في بداية الجلسة قائلاً: «أشعر بفتور في علاقتي بالله هذه الفترة وهذا ينعكس قلقاً على حياتي، وأريد أن نعمل على هذا الجانب اليوم».',
+              correct: 'green',
+              fb: {
+                green: 'العميل بادر بنفسه وطلب العمل على البعد الروحي صراحةً؛ فالمساحة مفتوحة تماماً للاستكشاف المهني العميق دون وعظ.',
+                yellow: 'العميل منحك الإذن وطلب الموضوع صراحةً في بداية كلامه، فلا داعي للتردد ويمكنك البدء بالاستكشاف اللطيف مباشرة.',
+                red: 'تحويل الجلسة لجانب عملي بحت هنا يتعارض مع طلب العميل الصريح وأجندته التي جاء من أجلها.'
+              },
+              sample: '«أقدّر صراحتك؛ عندما تصف هذا الفتور، ما الذي تفتقده روحك أكثر في علاقتك بالله هذه الأيام؟»'
+            }
+          ],
+          labTitle: 'مختبر إعادة صياغة الأسئلة (The Reframing Lab)',
+          labSub: 'اختر حالة عميل، ثم صنّف كل سؤال إلى: كوتشنج تقليدي، فخ الوعظ، أو كوتشنج إحسان روحي:',
+          labScore: 'نتيجة المختبر:',
+          labTypes: { trad: 'تقليدي (عملي)', preach: 'فخ الوعظ', ihsan: 'كوتشنج إحسان' },
+          labCases: [
+            {
+              tab: '1. الفراغ رغم النجاح',
+              quote: '«أنا حققت كل حاجة كنت بحلم بيها وحياتي مستقرة، ومع ذلك حاسس بفراغ.»',
+              questions: [
+                { text: '«إيه الهدف الجديد اللي ممكن يخليك أكثر تحققاً، أو إيه التغيير العملي اللي يملأ الفراغ؟»', type: 'trad', note: 'سؤال كوتشنج تقليدي يركز على هدف خارجي جديد.' },
+                { text: '«الفراغ ده لأنك مقصر في الذكر، لازم تلتزم بأذكارك وصلاتك فوراً عشان ترتاح.»', type: 'preach', note: 'فخ الوعظ المباشر وإصدار الأحكام — يُتجنب تماماً في الكوتشنج.' },
+                { text: '«تفتكر الإحساس بالفراغ ده بيقول لك إيه عن الشيء اللي روحك محتاجاه فعلاً؟ وعن علاقتك بربنا؟»', type: 'ihsan', note: 'سؤال إحسان استكشافي يفتح مساحة للوعي الروحي دون وعظ.' }
+              ]
+            },
+            {
+              tab: '2. القلق والسيطرة',
+              quote: '«مشروعي ناجح لكني لا أنام من القلق وأحاول السيطرة على كل تفصيلة خوفاً من الفشل.»',
+              questions: [
+                { text: '«ما الأدوات التنظيمية التي يمكنك استخدامها لتفويض المهام وتقليل الضغط اليومي؟»', type: 'trad', note: 'سؤال عملي مفيد للتنظيم لكنه لا يلامس جذر القلق.' },
+                { text: '«ليه خايف؟ الرزق مكتوب، المفروض تتوكل على الله وتبطل قلق.»', type: 'preach', note: 'وعظ مباشر يغلق مساحة استكشاف المشاعر.' },
+                { text: '«بعد أن تأخذ بالأسباب، ما الذي يجعل التسليم والتوكل صعباً على قلبك في هذه المرحلة؟»', type: 'ihsan', note: 'سؤال إحسان لطيف يربط بين الأخذ بالأسباب والتوكل.' }
+              ]
+            },
+            {
+              tab: '3. ألم الابتلاء',
+              quote: '«أمر بظروف صعبة متتالية وأشعر أنني أستنزف طاقتي بالكامل.»',
+              questions: [
+                { text: '«ما الخطوة العملية الصغيرة التي يمكنك اتخاذها هذا الأسبوع لتخفيف العبء؟»', type: 'trad', note: 'سؤال عملي إجرائي يركز على خطوة فورية.' },
+                { text: '«هذا ابتلاء ولازم تصبر وتحتسب بدون تذمر عشان ربنا يرفع عنك.»', type: 'preach', note: 'توجيه وعظي مباشر قد يشعر العميل بعدم الاحتواء.' },
+                { text: '«في وسط هذا الابتلاء، ما المعنى أو الحكمة التي تشعر أن قلبك مدعوّ لاكتشافها الآن؟»', type: 'ihsan', note: 'سؤال إحسان يفتح أفق المعنى والصمود النفسي والروحي.' }
+              ]
+            }
+          ]
+        },
+        en: {
+          title: 'The Problem, Ethical Boundaries & Reframing Lab',
+          sub: 'How do we open a professional space for spiritual exploration without preaching or crossing boundaries?',
+          painTitle: 'The Problem in Traditional Coaching (The Pain / WHY)',
+          painCards: [
+            { icon: '❓', title: 'Existential Questions Without a Framework', text: 'Not knowing how to hold questions like "Why does my life feel meaningless?" without slipping into preaching.' },
+            { icon: '⚖️', title: 'Ignoring vs. Rushing Duality', text: 'Fear of crossing professional boundaries leads some coaches to avoid spirituality entirely, while others rush in without guardrails.' },
+            { icon: '👂', title: 'Listening to the Spiritual Dimension', text: 'Learning how to listen for spiritual depth and distinguish it from purely practical problem-solving.' }
+          ],
+          gateTitle: '✦ The 3 Ethical Gateways for Integrating Spirituality in Coaching:',
+          gates: [
+            '1. When the client initiates it or expresses clear readiness.',
+            '2. When the coach asks permission (Isti\'dhan) and receives explicit consent.',
+            '3. When spirituality is included upfront in the initial coaching agreement.'
+          ],
+          simTitle: 'Professional Boundaries Simulator (Ethical Traffic Light)',
+          simSub: 'Read each scenario and choose the most ethical coaching response:',
+          scoreLabel: 'Score:',
+          answeredLabel: 'Answered:',
+          resetBtn: '↺ Reset Simulator',
+          sampleLabel: '💬 Sample Coach Response:',
+          correctHead: '✓ Accurate & Professional Choice',
+          wrongHead: '✕ Check Ethical Boundaries',
+          legend: [
+            { key: 'green', dot: '🟢', title: 'Green — Explore Spiritually', desc: 'When the client explicitly asks, shows clear readiness, or signed a spiritual coaching agreement.' },
+            { key: 'yellow', dot: '🟡', title: 'Yellow — Ask Permission (Isti\'dhan)', desc: 'When an implicit existential/spiritual cue appears in a traditional session without prior agreement.' },
+            { key: 'red', dot: '🔴', title: 'Red — Stay Practical', desc: 'When the client\'s request is purely practical with no spiritual cue or prior agreement.' }
+          ],
+          btnLabels: { green: '🟢 Green: Explore Spiritually', yellow: '🟡 Yellow: Ask Permission', red: '🔴 Red: Stay Practical' },
+          scenarios: [
+            {
+              text: '1. A client in a traditional career coaching session says: "I need a clear practical plan to organize my tasks so I can earn a promotion next quarter."',
+              correct: 'red',
+              fb: {
+                red: 'The client asked for a purely practical career goal with no spiritual cue or prior agreement. Staying practical respects their agenda and boundaries.',
+                yellow: 'There is no existential or spiritual cue here that warrants asking permission; introducing spirituality could distract from their clear goal.',
+                green: 'Exploring spirituality directly here crosses professional boundaries since it was neither requested nor contracted.'
+              },
+              sample: '"Great—let\'s map your top three priorities for this quarter and identify the practical bottlenecks to remove."'
+            },
+            {
+              text: '2. A client who signed an "Ihsan Coaching" agreement covering spirituality says today: "Despite my business succeeding, I feel persistent dread about the future."',
+              correct: 'green',
+              fb: {
+                green: 'Spirituality is explicitly in the coaching agreement and the client is expressing existential dread—you can gently open spiritual exploration directly.',
+                yellow: 'Asking permission is always polite, yet you already have explicit upfront consent in the agreement to explore this dimension.',
+                red: 'Limiting the conversation to surface tactics ignores the coaching agreement and leaves the deeper root unaddressed.'
+              },
+              sample: '"I hear that external success hasn\'t quieted that inner dread. What is your soul needing right now to feel deeper trust and peace?"'
+            },
+            {
+              text: '3. A client in a traditional session (no spiritual agreement) says: "I achieved every goal I planned, yet I feel a strange inner emptiness as if meaning is missing."',
+              correct: 'yellow',
+              fb: {
+                yellow: 'There is a clear existential cue (emptiness and lost meaning), but no prior spiritual agreement—asking permission (Isti\'dhan) is the exact professional step.',
+                green: 'Despite the existential cue, this is a traditional session without prior consent; rushing in directly could cross boundaries.',
+                red: 'Setting another practical goal may repeat the same cycle of emptiness; professionally asking permission honors the deeper cue.'
+              },
+              sample: '"I hear a deeper question of meaning behind this emptiness—would you like to explore it through a spiritual lens, or keep our focus on practical goals?"'
+            },
+            {
+              text: '4. A client opens the session saying: "I feel distant in my relationship with God lately and it\'s causing anxiety—I want to work on this today."',
+              correct: 'green',
+              fb: {
+                green: 'The client initiated the topic and explicitly requested spiritual work—the space is fully open for professional, non-preachy exploration.',
+                yellow: 'The client already gave explicit consent and set the agenda, so you can move directly into gentle exploration.',
+                red: 'Redirecting to purely practical tactics would dismiss the client\'s explicit agenda for the session.'
+              },
+              sample: '"Thank you for sharing that openly. When you describe this distance, what do you feel your heart is missing most in your connection with God right now?"'
+            }
+          ],
+          labTitle: 'The Reframing Lab',
+          labSub: 'Select a client case, then classify each sample question as Traditional, Preaching Trap, or Ihsan Spiritual Coaching:',
+          labScore: 'Lab Score:',
+          labTypes: { trad: 'Traditional', preach: 'Preaching Trap', ihsan: 'Ihsan Coaching' },
+          labCases: [
+            {
+              tab: '1. Empty Despite Success',
+              quote: '"I achieved everything I dreamed of and my life is stable, yet I feel empty inside."',
+              questions: [
+                { text: '"What new goal could give you greater fulfillment, or what practical habit could fill this void?"', type: 'trad', note: 'Traditional coaching question focused on an external goal.' },
+                { text: '"You feel empty because you\'re neglecting remembrance—you must commit to your prayers immediately."', type: 'preach', note: 'Direct preaching trap and judgment—strictly avoided in coaching.' },
+                { text: '"What do you sense this emptiness is telling you about what your soul truly needs and your relationship with God?"', type: 'ihsan', note: 'Open Ihsan coaching question inviting spiritual awareness without preaching.' }
+              ]
+            },
+            {
+              tab: '2. Control & Anxiety',
+              quote: '"My project is doing well, yet I can\'t sleep from anxiety and try to control every tiny detail."',
+              questions: [
+                { text: '"What delegation tools could help you reduce your daily operational workload?"', type: 'trad', note: 'Useful practical question, though it stays at the operational surface.' },
+                { text: '"Why are you anxious? Provision is written—just trust God and stop worrying."', type: 'preach', note: 'Direct preaching that shuts down emotional and spiritual exploration.' },
+                { text: '"After taking your practical steps, what makes surrendering the outcome in trust feel so hard right now?"', type: 'ihsan', note: 'Gentle Ihsan question bridging practical effort with deeper Tawakkul.' }
+              ]
+            },
+            {
+              tab: '3. Weight of Trials',
+              quote: '"I am going through back-to-back hardships and feel completely drained."',
+              questions: [
+                { text: '"What one small practical step can you take this week to lighten your schedule?"', type: 'trad', note: 'Action-oriented practical question for immediate relief.' },
+                { text: '"This is a test—you just need to be patient without complaining so God lifts it."', type: 'preach', note: 'Preachy directive that can leave the client feeling unheard.' },
+                { text: '"In the midst of this trial, what deeper meaning or strength do you sense your heart is being invited to discover?"', type: 'ihsan', note: 'Ihsan question opening space for meaning and resilience.' }
+              ]
+            }
+          ]
+        }
+      },
+
+      m3: {
+        ar: {
+          title: 'العافية (Wellbeing)، التأصيل القرآني، والروحانية مقابل التدين',
+          sub: 'إعادة تعريف الرفاه النفسي والعافية الشاملة من منظور علم النفس والقرآن الكريم.',
+          mhTitle: 'الصحة النفسية (Mental Health)',
+          mhText: 'ليست مجرد غياب الاضطراب النفسي، بل تشمل القدرة على التعامل مع ضغوط الحياة، واستخدام القدرات الشخصية، والعمل والمساهمة الإيجابية في الحياة.',
+          afTitle: 'العافية (Wellbeing)',
+          afText: 'هي حالة من التوازن والقدرة على عيش الحياة بصورة جيدة جسدياً ونفسياً واجتماعياً وروحياً، وليست مجرد غياب المرض.',
+          hadithTag: '✦ مرجعية نبوية معتمدة — العافية (Wellbeing)',
+          hadithAr: 'قال صلى الله عليه وسلم: «سَلُوا اللَّهَ الْعَفْوَ وَالْعَافِيَةَ، فَإِنَّ أَحَدًا لَمْ يُعْطَ بَعْدَ الْيَقِينِ خَيْرًا مِنَ الْعَافِيَةِ»',
+          hadithSrc: '— رواه الترمذي وصححه الألباني في صحيح الجامع',
+          quranTitle: 'ماذا ذُكر في القرآن من معاني العافية (Wellbeing) والرفاه؟',
+          quranSub: '6 بطاقات قرآنية موثّقة — اضغط على أي بطاقة لعرض الآية الكريمة والأثر التطبيقي في الكوتشنج:',
+          expandAll: 'توسيع الكل',
+          collapseAll: 'طي الكل',
+          relLabel: 'الأثر في الكوتشنج:',
+          promptLabel: '✦ سؤال كوتشنج استكشافي:',
+          quranCards: [
+            { name: 'الحياة الطيبة', ref: 'سورة النحل: 97', ayah: '﴿مَنْ عَمِلَ صَالِحًا مِّن ذَكَرٍ أَوْ أُنثَىٰ وَهُوَ مُؤْمِنٌ فَلَنُحْيِيَنَّهُ حَيَاةً طَيِّبَةً﴾', en: '"Whoever does righteousness, whether male or female, while being a believer — We will surely cause them to live a good life."', rel: 'الرفاه الحقيقي والعافية مرتبطان بالعمل الصالح والإيمان، وليسا مجرد رفاهية مادية أو راحة عابرة.', prompt: '"ما الذي يجعل حياتك اليوم طيبة ومباركة من الداخل، بغض النظر عن حجم الإنجاز المادي؟"' },
+            { name: 'الطمأنينة', ref: 'سورة الرعد: 28', ayah: '﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾', en: '"Unquestionably, by the remembrance of Allah do hearts find rest."', rel: 'قلب مستقر وراسخ؛ وهي الترياق الحقيقي للقلق الوجودي والتشتت الداخلي.', prompt: '"في أي لحظات تشعر أن قلبك يطمئن فعلاً؟ وما الذي يسرق منك هذه الطمأنينة؟"' },
+            { name: 'السكينة', ref: 'سورة الفتح: 4', ayah: '﴿هُوَ الَّذِي أَنزَلَ السَّكِينَةَ فِي قُلُوبِ الْمُؤْمِنِينَ﴾', en: '"It is He who sent down tranquility into the hearts of the believers."', rel: 'هدوء وثبات يتنزل خصيصاً وقت الضغط والخوف وعدم اليقين، فيحمي الإنسان من الانهيار.', prompt: '"كيف يمكنك استدعاء السكينة والثبات عندما تشتد العواصف والضغوط حولك؟"' },
+            { name: 'الرضا', ref: 'سورة المائدة: 119', ayah: '﴿رَّضِيَ اللَّهُ عَنْهُمْ وَرَضُوا عَنْهُ ۚ ذَٰلِكَ الْفَوْزُ الْعَظِيمُ﴾', en: '"Allah is pleased with them and they are pleased with Him. That is the great attainment."', rel: 'قبول نفسي واعٍ يحرر العميل من المرارة والمقاومة الداخلية والسخط المستمر.', prompt: '"ما الفارق في حياتك بين الاستسلام العاجز وبين الرضا الواعي بقضاء الله مع استمرار السعي؟"' },
+            { name: 'النجاة من الشقاء', ref: 'سورة طه: 123', ayah: '﴿فَمَنِ اتَّبَعَ هُدَايَ فَلَا يَضِلُّ وَلَا يَشْقَىٰ﴾', en: '"Whoever follows My guidance will neither go astray nor suffer misery."', rel: 'الانسجام مع الهدى الإلهي يحمي الإنسان من الفراغ الداخلي والمعيشة الضنك.', prompt: '"هل هناك سعي في حياتك يجلب لك الشقاء والتعب النفسي لأنه منفصل عن الهدى والمعنى؟"' },
+            { name: 'السلام', ref: 'سورة يس: 58', ayah: '﴿سَلَامٌ قَوْلًا مِّن رَّبٍّ رَّحِيمٍ﴾', en: '"Peace — a word from a Merciful Lord."', rel: 'أعلى درجات الانسجام الداخلي والأمان النفسي من الخوف والحزن.', prompt: '"ما أكثر صراع داخلي تحتاج اليوم أن تصنع معه سلاماً وتسلّمه لله؟"' }
+          ],
+          srTitle: 'ماذا تعني الروحانية؟ وما الفرق بينها وبين التدين؟',
+          spiritDefTitle: 'الروحانية (Spirituality)',
+          spiritDef: 'شعور الإنسان بالمعنى والاتساق الداخلي وعلاقته بالله متجاوزاً الذات والمادية، واستحضار معية الله في تفاصيل الحياة.',
+          religDefTitle: 'التدين (Religiosity)',
+          religDef: 'المعتقدات والممارسات والشعائر والانتماء الديني، والذي يجب أن يكون جزءاً أساسياً متصلاً بالتجربة الروحية الحية للإنسان.',
+          clsTitle: 'تمرين التصنيف التفاعلي: تشخيص التوازن الروحي',
+          clsSub: 'اقرأ كل حالة وحدد هل تمثل: روحانية بلا تدين، أم تديناً بلا روحانية، أم إحساناً متكاملاً:',
+          clsScore: 'نتيجة التصنيف:',
+          clsReset: '↺ إعادة التمرين',
+          clsOpts: { sp_no_rel: 'روحانية بلا تدين', rel_no_sp: 'تدين بلا روحانية', ihsan: 'إحسان متكامل' },
+          clsItems: [
+            { text: 'شخص يمارس التأمل ويبحث عن السلام الداخلي والمعنى، لكنه لا يستند إلى دين محدد ولا يلتزم بتعاليمه وشعائره.', ans: 'sp_no_rel', note: 'صحيح: بحث غير مؤطر بدين أو تعاليم (روحانية بلا تدين).' },
+            { text: 'شخص يلتزم بالمظاهر والشعائر والأحكام الدينية بدقة، لكن دون اتصال قلبي حي أو أثر في الرحمة والسلوك.', ans: 'rel_no_sp', note: 'صحيح: التزام شكلي منفصل عن القلب والسلوك (تدين بلا روحانية).' },
+            { text: 'شخص يؤدي شعائره بإخلاص ويستحضر معية الله في عمله وقراراته، فينعكس ذلك سكينةً ورحمةً في تعامله.', ans: 'ihsan', note: 'صحيح: تكامل حي بين التدين والروحانية (الإحسان).' },
+            { text: 'عميل يقول: "أصلي وأصوم كعادة روتينية لكني لا أشعر بأي قرب من الله أو أثر على قلبي".', ans: 'rel_no_sp', note: 'صحيح: مؤشر واضح على تدين يحتاج لإحياء البعد الروحي بداخله.' }
+          ]
+        },
+        en: {
+          title: 'Al-Afiyah (Wellbeing), Quranic Anchors & Spirituality vs. Religiosity',
+          sub: 'Redefining psychological wellbeing and holistic Al-Afiyah through modern psychology and Quranic guidance.',
+          mhTitle: 'Mental Health',
+          mhText: 'Not merely the absence of mental disorder, but the ability to cope with life\'s stresses, realize personal abilities, and contribute meaningfully.',
+          afTitle: 'Al-Afiyah (Wellbeing)',
+          afText: 'A state of balance and the capacity to live well physically, psychologically, socially, and spiritually—far beyond the mere absence of illness.',
+          hadithTag: '✦ Accredited Prophetic Anchor — Al-Afiyah (Wellbeing)',
+          hadithAr: '«سَلُوا اللَّهَ الْعَفْوَ وَالْعَافِيَةَ، فَإِنَّ أَحَدًا لَمْ يُعْطَ بَعْدَ الْيَقِينِ خَيْرًا مِنَ الْعَافِيَةِ»',
+          hadithSrc: 'The Prophet (PBUH): "Ask Allah for pardon and Al-Afiyah (Wellbeing), for no one has been given anything better after certainty (Yaqin) than Al-Afiyah." — Sahih al-Jami\'',
+          quranTitle: 'Quranic Meanings of Al-Afiyah (Wellbeing)',
+          quranSub: '6 Accredited Verse Cards — click any card to reveal the exact Ayah, coaching relevance, and exploratory prompt:',
+          expandAll: 'Expand All',
+          collapseAll: 'Collapse All',
+          relLabel: 'Coaching Relevance:',
+          promptLabel: '✦ Exploratory Coaching Prompt:',
+          quranCards: [
+            { name: 'Al-Hayat Al-Tayyibah (The Good Life)', ref: 'Surah An-Nahl: 97', ayah: '﴿مَنْ عَمِلَ صَالِحًا مِّن ذَكَرٍ أَوْ أُنثَىٰ وَهُوَ مُؤْمِنٌ فَلَنُحْيِيَنَّهُ حَيَاةً طَيِّبَةً﴾', en: '"Whoever does righteousness, whether male or female, while being a believer — We will surely cause them to live a good life."', rel: 'True wellbeing is rooted in righteous action paired with faith, not merely material comfort.', prompt: '"What makes your life feel genuinely blessed and good from the inside, beyond external achievements?"' },
+            { name: 'Al-Tuma\'ninah (Inner Peace)', ref: 'Surah Ar-Ra\'d: 28', ayah: '﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾', en: '"Unquestionably, by the remembrance of Allah do hearts find rest."', rel: 'A steady, anchored heart—the true antidote to existential restlessness.', prompt: '"In which moments does your heart genuinely feel at rest, and what tends to disturb that peace?"' },
+            { name: 'Al-Sakinah (Tranquility)', ref: 'Surah Al-Fath: 4', ayah: '﴿هُوَ الَّذِي أَنزَلَ السَّكِينَةَ فِي قُلُوبِ الْمُؤْمِنِينَ﴾', en: '"It is He who sent down tranquility into the hearts of the believers."', rel: 'Steadiness that descends specifically during pressure, fear, and uncertainty.', prompt: '"How can you invite Sakinah and inner steadiness when external pressures intensify?"' },
+            { name: 'Al-Rida (Contentment)', ref: 'Surah Al-Ma\'idah: 119', ayah: '﴿رَّضِيَ اللَّهُ عَنْهُمْ وَرَضُوا عَنْهُ ۚ ذَٰلِكَ الْفَوْزُ الْعَظِيمُ﴾', en: '"Allah is pleased with them and they are pleased with Him. That is the great attainment."', rel: 'Conscious acceptance that frees the client from bitterness and exhausting inner resistance.', prompt: '"What is the difference for you between passive resignation and conscious contentment alongside effort?"' },
+            { name: 'Freedom from Misery', ref: 'Surah Ta-Ha: 123', ayah: '﴿فَمَنِ اتَّبَعَ هُدَايَ فَلَا يَضِلُّ وَلَا يَشْقَىٰ﴾', en: '"Whoever follows My guidance will neither go astray nor suffer misery."', rel: 'Alignment with divine guidance protects against inner emptiness and constricted living.', prompt: '"Is there any pursuit in your life bringing inner exhaustion because it feels disconnected from guidance?"' },
+            { name: 'Al-Salam (Peace & Wholeness)', ref: 'Surah Ya-Sin: 58', ayah: '﴿سَلَامٌ قَوْلًا مِّن رَّبٍّ رَّحِيمٍ﴾', en: '"Peace — a word from a Merciful Lord."', rel: 'The highest state of inner harmony and emotional safety from fear and grief.', prompt: '"Which inner conflict are you most ready to make peace with and entrust to God today?"' }
+          ],
+          srTitle: 'What is Spirituality? And How Does It Differ from Religiosity?',
+          spiritDefTitle: 'Spirituality',
+          spiritDef: 'A person\'s sense of meaning, inner congruence, and connection with God transcending materialism—sensing God\'s presence in daily life.',
+          religDefTitle: 'Religiosity',
+          religDef: 'Beliefs, rituals, practices, and religious belonging—which should be an integral, living part of the human spiritual experience.',
+          clsTitle: 'Interactive Classifier: Diagnosing Spiritual Balance',
+          clsSub: 'Read each case and classify it as Spirituality without Religiosity, Religiosity without Spirituality, or Integrated Ihsan:',
+          clsScore: 'Classifier Score:',
+          clsReset: '↺ Reset Activity',
+          clsOpts: { sp_no_rel: 'Spirituality w/o Religiosity', rel_no_sp: 'Religiosity w/o Spirituality', ihsan: 'Integrated Ihsan' },
+          clsItems: [
+            { text: 'Someone seeks inner peace and meaning through meditation without anchoring to a specific religion or its teachings.', ans: 'sp_no_rel', note: 'Correct: Unanchored seeking (Spirituality without Religiosity).' },
+            { text: 'Someone strictly observes outward rituals and rules without a living inner connection to God or reflection in character.', ans: 'rel_no_sp', note: 'Correct: Hollow outward observance (Religiosity without Spirituality).' },
+            { text: 'Someone practices their faith sincerely while sensing God\'s presence in daily work, radiating calm and compassion.', ans: 'ihsan', note: 'Correct: Living integration of faith and spirituality (Integrated Ihsan).' },
+            { text: 'A client says: "I pray and fast out of habit, yet I feel no closeness to God or shift in my heart."', ans: 'rel_no_sp', note: 'Correct: A clear sign of religiosity needing spiritual revival.' }
+          ]
+        }
+      },
+
+      m4: {
+        ar: {
+          title: 'النضج الإنساني، عجلة العافية (Wellbeing)، ومحاكاة جبل الجليد',
+          sub: 'هرم ماسلو المحدث، التقييم التفاعلي لدائرة الاكتمال الإنساني، وكيف يظهر خلل الروح في النفس.',
+          maslowTitle: 'هرم ماسلو المحدث للاحتياجات الإنسانية',
+          maslowSub: 'اضغط على أي مستوى لاستكشاف كيف يصل الإنسان الناضج إلى قمة «تجاوز الذات»:',
+          maslowLevels: [
+            { lvl: 6, name: '6. تجاوز الذات (Self-Transcendence)', desc: 'قمة النضج الإنساني: خدمة الآخرين، والارتباط بمعنى أو غاية أكبر من الذات، كعلاقة الإنسان بالخالق.' },
+            { lvl: 5, name: '5. تحقيق الذات (Self-Actualization)', desc: 'تنمية الإمكانات الشخصية والوصول إلى أفضل نسخة ممكنة من الذات.' },
+            { lvl: 4, name: '4. التقدير واحترام الذات (Esteem)', desc: 'الشعور بالكفاءة، الإنجاز، واحترام الذات وتقدير الآخرين.' },
+            { lvl: 3, name: '3. الحب والانتماء (Love & Belonging)', desc: 'العلاقات الإنسانية الدافئة، الأسرة، الصداقة، والشعور بالانتماء.' },
+            { lvl: 2, name: '2. الأمان (Safety)', desc: 'الاستقرار الوظيفي والمالي والصحي والشعور بالحماية.' },
+            { lvl: 1, name: '1. الاحتياجات الفسيولوجية (Physiological)', desc: 'الاحتياجات الأساسية للبقاء: الطعام، الماء، النوم، والتنفس.' }
+          ],
+          wheelTitle: 'عجلة العافية (Wellbeing) التفاعلية — دائرة الاكتمال الإنساني',
+          wheelSub: 'قيّم نفسك من 1 إلى 10 في المحاور الثمانية؛ لاحظ كيف يتوسط الجانب الروحي العجلة كمحور ارتكاز:',
+          core4On: 'إخفاء طبقة الأبعاد الأربعة للنضج',
+          core4Off: 'إظهار طبقة الأبعاد الأربعة للنضج',
+          downloadBtn: '⬇ تحميل العجلة (PNG)',
+          avgLabel: 'متوسط التوازن العام:',
+          core4Note: '✦ لا يمكن تحقيق التوازن الحقيقي إذا تم إهمال أي بُعد؛ الروحانية ليست إضافة اختيارية بل أساس توازن الإنسان ونضجه.',
+          spokes: [
+            { key: 'spiritual', label: 'الجانب الروحي', core4: true, tip: 'خصص 10 دقائق يومياً للخلوة والذكر الواعي واستحضار معية الله.' },
+            { key: 'psychological', label: 'الجانب النفسي', core4: true, tip: 'مارس تسمية مشاعرك بصدق وتفريغ القلق عبر الدعاء والتدوين.' },
+            { key: 'mental', label: 'الجانب العقلي', core4: true, tip: 'قلّل التشتت الرقمي وخصص وقتاً للتأمل وبناء المعنى واتخاذ القرارات.' },
+            { key: 'physical', label: 'الجانب الجسدي', core4: true, tip: 'اعتنِ بالنوم والتنفس العميق والحركة اليومية كأمانة جسدية.' },
+            { key: 'family', label: 'الجانب الأسري', core4: false, tip: 'اجعل حضورك الأسري واعياً وخالياً من الشاشات ولو لنصف ساعة يومياً.' },
+            { key: 'social', label: 'الجانب الاجتماعي', core4: false, tip: 'استثمر في صحبة صالحة تغذي روحك وتدعم نموك.' },
+            { key: 'professional', label: 'الجانب المهني', core4: false, tip: 'اربط عملك اليومي بنية الإحسان والنفع العام لتقليل الاحتراق.' },
+            { key: 'financial', label: 'الجانب المالي', core4: false, tip: 'وازن بين التخطيط المالي الحكيم وبين الطمأنينة والبركة في الرزق.' }
+          ],
+          insightsTitle: 'التقييم الذكي ومؤشرات التركيز',
+          statusHigh: 'توازن متقدم ومزدهر',
+          statusMid: 'توازن جيد — يحتاج تركيزاً محدداً',
+          statusLow: 'تنبيه توازن — يحتاج رعاية عاجلة',
+          anchorStrong: 'محور الارتكاز الروحي قوي ويدعم استقرار بقية المحاور.',
+          anchorWeak: 'تنبيه: انخفاض الجانب الروحي قد ينعكس قلقاً أو تشتتاً على بقية مجالات حياتك.',
+          strengthsLabel: 'أبرز نقاط القوة:',
+          focusLabel: 'أولويتان للتحسين والتركيز:',
+          iceTitle: 'محاكي جبل الجليد: أي خلل في الروح يظهر مباشرة في النفس',
+          iceSub: 'اختر حالة من الحالات الأربع، ثم بدّل العدسة لترى الفرق بين معالجة العَرَض السطحي وبين استكشاف الجذر الروحي:',
+          aboveTag: '▲ فوق السطح — الأعراض النفسية الظاهرة (ما يشتكي منه العميل)',
+          waterline: '~~~ خط الوعي الفاصل بين العَرَض والجذر ~~~',
+          belowTag: '▼ تحت السطح — الجذر الروحي الخفي (ما يحدث فعلاً في العمق)',
+          lensLabel: 'تبديل العدسة (Toggle the Lens):',
+          lensSurface: 'بدون العدسة الروحية — حل سطحي',
+          lensIhsan: '✦ بعدسة الإحسان — استكشاف الجذر',
+          coachQLabel: 'سؤال الكوتش:',
+          impactLabel: 'الأثر على العميل:',
+          iceCases: [
+            {
+              tab: '1. مشروع وقلق السيطرة',
+              symptomTitle: 'قلق مستمر وأرق ومحاولة السيطرة على كل التفاصيل',
+              symptomDesc: 'شخص لديه مشروع أو عمل ناجح، لكنه يخاف بشدة من الفشل، يفكر طوال اليوم في الاحتمالات، ولا يستطيع النوم من القلق.',
+              rootDesc: 'صعوبة في التسليم وضعف في التوكل بعد الأخذ بالأسباب، ومحاولة حمل عبء النتائج بالكامل وحده.',
+              ayah: '﴿وَمَنْ أَعْرَضَ عَن ذِكْرِي فَإِنَّ لَهُ مَعِيشَةً ضَنكًا﴾ — سورة طه: 124',
+              surfaceQ: '«كيف يمكنك عمل قائمة مهام أدق لمراقبة كل تفاصيل المشروع؟»',
+              surfaceImpact: 'قد يزداد شعور العميل بالضغط والكمال المرهق لأن جذر القلق لم يُعالج.',
+              ihsanQ: '«بعد أن بذلت الأسباب بوعي، ما الذي يحتاج قلبك أن يسلّمه لله اليوم لتستعيد طمأنينتك ونومك؟»',
+              ihsanImpact: 'ينخفض عبء التحكم المطلق، ويستعيد العميل هدوءه العصبي واتزانه النفسي.'
+            },
+            {
+              tab: '2. المقارنة وعدم الكفاية',
+              symptomTitle: 'المقارنة المستمرة والشعور الدائم بالنقص',
+              symptomDesc: 'عميل يقارن إنجازاته باستمرار بالآخرين على وسائل التواصل، ويعاني من قلق الحسد وعدم الرضا مهما حقق.',
+              rootDesc: 'ضعف الرضا ونسيان خصوصية الرزق والتدبير الإلهي لحياته، وربط قيمته الذاتية بالمقارنة الخارجية.',
+              ayah: '﴿وَلَا تَتَمَنَّوْا مَا فَضَّلَ اللَّهُ بِهِ بَعْضَكُمْ عَلَىٰ بَعْضٍ﴾ — سورة النساء: 32',
+              surfaceQ: '«ما المهارات التي تحتاج لتطويرها لتسبق منافسيك في السوق؟»',
+              surfaceImpact: 'يبقى العميل في سباق لا ينتهي مع الآخرين وتزداد مشاعر عدم الكفاية.',
+              ihsanQ: '«لو نظرت إلى مسارك ورزقك كقصة فريدة دبّرها الله لك وحدك، ما النعم التي ستراها اليوم وتمنحك شعوراً بالرضا والكفاية؟»',
+              ihsanImpact: 'تتراجع حدة المقارنة ويستعيد العميل اتزانه النفسي وامتنانه لمساره الخاص.'
+            },
+            {
+              tab: '3. الاحتراق والفراغ رغم النجاح',
+              symptomTitle: 'احتراق وظيفي وشعور بالفراغ رغم الإنجاز',
+              symptomDesc: 'مدير ناجح يحقق أهدافه المهنية والمالية باستمرار، لكنه يشعر بفراغ داخلي وفقدان للشغف.',
+              rootDesc: 'انفصال السعي اليومي عن الغاية الكبرى والاتصال بالخالق، والاعتماد على الإنجاز المادي وحده لملء الروح.',
+              ayah: '﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ — سورة الرعد: 28',
+              surfaceQ: '«هل جربت أخذ إجازة قصيرة أو تحديد هدف مهني أكبر لتحفيز نفسك؟»',
+              surfaceImpact: 'راحة مؤقتة سرعان ما يعود بعدها نفس الإحساس بالفراغ.',
+              ihsanQ: '«ما الغاية الأعلى التي لو ربطت بها عملك اليوم لتحوّل من مجرد مهام مرهقة إلى رسالة تملأ روحك؟»',
+              ihsanImpact: 'يستعيد العميل المعنى والحيوية ويتحول عمله إلى مصدر للسكينة والعطاء.'
+            },
+            {
+              tab: '4. الخوف من فقدان الآخرين',
+              symptomTitle: 'تعلق مرضي وخوف دائم من الفقد والوحدة',
+              symptomDesc: 'عميل يتنازل عن حدوده الشخصية باستمرار خوفاً من خسارة الناس أو الشعور بالوحدة.',
+              rootDesc: 'ضعف استشعار معية الله والبحث عن الأمان المطلق في البشر بدلاً من التعلق بالله.',
+              ayah: '﴿وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ﴾ — سورة الطلاق: 3',
+              surfaceQ: '«ما تقنيات التواصل الحازم التي يمكنك تطبيقها لوضع حدود مع الآخرين؟»',
+              surfaceImpact: 'يعرف العميل المهارة نظرياً لكنه يعجز عن تطبيقها بسبب الخوف الداخلي.',
+              ihsanQ: '«كيف يتغير شعورك بالأمان وقدرتك على وضع حدود صحية عندما تستشعر أن الله معك وكافيك؟»',
+              ihsanImpact: 'يستمد العميل أماناً داخلياً راسخاً يمكّنه من بناء علاقات صحية ومتوازنة.'
+            }
+          ]
+        },
+        en: {
+          title: 'Human Maturity, Al-Afiyah (Wellbeing) Wheel & Iceberg Simulator',
+          sub: 'Maslow\'s updated hierarchy, interactive Circle of Human Wholeness, and how spiritual gaps surface in the psyche.',
+          maslowTitle: 'Maslow\'s Updated Hierarchy of Needs',
+          maslowSub: 'Click any level to see how human maturity culminates in Self-Transcendence:',
+          maslowLevels: [
+            { lvl: 6, name: '6. Self-Transcendence', desc: 'The apex of maturity: serving others and connecting to a meaning or purpose higher than the self—such as connection with the Creator.' },
+            { lvl: 5, name: '5. Self-Actualization', desc: 'Developing one\'s full potential and becoming the best version of oneself.' },
+            { lvl: 4, name: '4. Esteem', desc: 'Confidence, competence, achievement, and healthy self-respect.' },
+            { lvl: 3, name: '3. Love & Belonging', desc: 'Warm relationships, family, friendship, and community connection.' },
+            { lvl: 2, name: '2. Safety', desc: 'Physical, financial, health, and emotional security.' },
+            { lvl: 1, name: '1. Physiological Needs', desc: 'Core survival needs: food, water, sleep, and breathing.' }
+          ],
+          wheelTitle: 'Interactive Al-Afiyah (Wellbeing) Wheel — Circle of Wholeness',
+          wheelSub: 'Rate yourself 1–10 across all 8 dimensions; notice how the Spiritual Dimension anchors the hub:',
+          core4On: 'Hide 4 Dimensions of Maturity Overlay',
+          core4Off: 'Show 4 Dimensions of Maturity Overlay',
+          downloadBtn: '⬇ Download Wheel (PNG)',
+          avgLabel: 'Overall Balance Average:',
+          core4Note: '✦ True balance is impossible if any dimension is neglected; spirituality is not optional—it is the foundation of human maturity.',
+          spokes: [
+            { key: 'spiritual', label: 'Spiritual', core4: true, tip: 'Set aside 10 minutes daily for quiet reflection, Dhikr, and sensing God\'s presence.' },
+            { key: 'psychological', label: 'Psychological', core4: true, tip: 'Practice naming emotions honestly and releasing anxiety through Dua and journaling.' },
+            { key: 'mental', label: 'Mental', core4: true, tip: 'Reduce digital noise and protect time for deep reflection and clarity.' },
+            { key: 'physical', label: 'Physical', core4: true, tip: 'Honor sleep, breathwork, and daily movement as a trust over your body.' },
+            { key: 'family', label: 'Family', core4: false, tip: 'Offer screen-free, fully present time with family each day.' },
+            { key: 'social', label: 'Social', core4: false, tip: 'Invest in uplifting companionship that nourishes your values.' },
+            { key: 'professional', label: 'Professional', core4: false, tip: 'Anchor daily work in excellence (Ihsan) and service to prevent burnout.' },
+            { key: 'financial', label: 'Financial', core4: false, tip: 'Balance wise financial planning with inner contentment and trust in provision.' }
+          ],
+          insightsTitle: 'Smart Evaluation & Focus Insights',
+          statusHigh: 'Thriving & Balanced',
+          statusMid: 'Good Balance — Targeted Focus Needed',
+          statusLow: 'Balance Alert — Needs Immediate Care',
+          anchorStrong: 'Your Spiritual Anchor is strong and actively stabilizes your other life areas.',
+          anchorWeak: 'Alert: A low Spiritual score often surfaces as anxiety or restlessness across other domains.',
+          strengthsLabel: 'Top Strengths:',
+          focusLabel: '2 Priority Focus Areas:',
+          iceTitle: 'Soul-to-Psyche Iceberg Simulator',
+          iceSub: 'Select a case, then toggle the lens to compare a surface fix against Ihsan root exploration:',
+          aboveTag: '▲ Above the Surface — Visible Psychological Symptoms',
+          waterline: '~~~ Awareness Waterline Between Symptom & Root ~~~',
+          belowTag: '▼ Below the Surface — Hidden Spiritual Root',
+          lensLabel: 'Toggle the Lens:',
+          lensSurface: 'Without Spiritual Lens — Surface Fix',
+          lensIhsan: '✦ With Ihsan Lens — Root Exploration',
+          coachQLabel: 'Coach Question:',
+          impactLabel: 'Client Impact:',
+          iceCases: [
+            {
+              tab: '1. Control & Anxiety',
+              symptomTitle: 'Chronic Anxiety, Insomnia & Over-Control',
+              symptomDesc: 'An entrepreneur with a growing project fears failure, obsesses over every detail all day, and cannot sleep.',
+              rootDesc: 'Difficulty surrendering and weak Tawakkul after taking practical steps—carrying the entire burden of outcomes alone.',
+              ayah: '﴿وَمَنْ أَعْرَضَ عَن ذِكْرِي فَإِنَّ لَهُ مَعِيشَةً ضَنكًا﴾ — Surah Ta-Ha: 124',
+              surfaceQ: '"How can you build a tighter checklist to monitor every detail of the project?"',
+              surfaceImpact: 'Perfectionism and pressure often intensify because the root of the fear remains untouched.',
+              ihsanQ: '"After taking your practical steps, what does your heart need to entrust to God today so you can reclaim your peace?"',
+              ihsanImpact: 'The crushing burden of total control lifts, restoring nervous-system calm and clarity.'
+            },
+            {
+              tab: '2. Constant Comparison',
+              symptomTitle: 'Endless Comparison & Feeling Never Enough',
+              symptomDesc: 'A client constantly compares achievements on social media, experiencing envy and restlessness despite real progress.',
+              rootDesc: 'Weak Rida (contentment) and forgetting the uniqueness of divine provision, tying self-worth to external comparison.',
+              ayah: '﴿وَلَا تَتَمَنَّوْا مَا فَضَّلَ اللَّهُ بِهِ بَعْضَكُمْ عَلَىٰ بَعْضٍ﴾ — Surah An-Nisa: 32',
+              surfaceQ: '"What new skills can you learn to outperform your peers in the market?"',
+              surfaceImpact: 'Keeps the client trapped in an exhausting race with others.',
+              ihsanQ: '"If you viewed your path as a unique story authored by God for you, what blessings would bring you contentment today?"',
+              ihsanImpact: 'Comparison softens and the client regains gratitude and psychological steadiness.'
+            },
+            {
+              tab: '3. Burnout & Emptiness',
+              symptomTitle: 'Burnout & Inner Emptiness Despite Success',
+              symptomDesc: 'A high-achieving leader hits every target yet feels emotionally drained and hollow.',
+              rootDesc: 'Daily striving has become disconnected from higher purpose and remembrance of the Creator.',
+              ayah: '﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ — Surah Ar-Ra\'d: 28',
+              surfaceQ: '"Have you tried taking a short vacation or setting a bigger career target?"',
+              surfaceImpact: 'Provides temporary relief, after which the same emptiness returns.',
+              ihsanQ: '"What higher purpose could reconnect your daily work to a mission that genuinely nourishes your soul?"',
+              ihsanImpact: 'Restores meaning and vitality, transforming work into a source of peace.'
+            },
+            {
+              tab: '4. Fear of Losing People',
+              symptomTitle: 'People-Pleasing & Fear of Loneliness',
+              symptomDesc: 'A client repeatedly sacrifices personal boundaries out of fear of losing people or being alone.',
+              rootDesc: 'Weak sense of God\'s companionship (Ma\'iyyah), seeking absolute security from people rather than God.',
+              ayah: '﴿وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ﴾ — Surah At-Talaq: 3',
+              surfaceQ: '"Which assertive communication scripts can you practice to set boundaries?"',
+              surfaceImpact: 'The client understands the script intellectually but struggles to use it due to inner fear.',
+              ihsanQ: '"How does your sense of safety and ability to hold healthy boundaries shift when you truly feel God is with you?"',
+              ihsanImpact: 'Builds deep inner security that makes healthy, balanced relationships possible.'
+            }
+          ]
+        }
+      },
+
+      m5: {
+        ar: {
+          title: 'البيولوجيا العصبية للإيمان والتأصيل العلمي',
+          sub: 'كيف تؤثر الروحانية على الدماغ والجهاز العصبي؟ وماذا تقول المؤسسات العلمية ورواد علم النفس؟',
+          neuroTitle: 'خريطة البيولوجيا العصبية للإيمان (تفاعلية)',
+          neuroSub: 'اضغط على أي مركز عصبي في الخريطة أو القائمة لاستكشاف الأثر الروحي والعصبي:',
+          practiceLbl: 'الممارسة الروحية:',
+          mechLbl: 'الآلية العصبية والنفسية:',
+          coachLbl: 'تطبيق الكوتش مع العميل:',
+          neuroNodes: [
+            { id: 'anxiety', title: '1. تقليل القلق', practice: 'التوكل والإيمان بقوة عليا (الله)', mech: 'ينقل عبء التحكم المطلق من الجهاز اللوزي (Amygdala) مما يقلل الإحساس بالخطر الدائم ومستويات التوتر.', coach: 'اشرح للعميل أن التوكل لا يلغي السعي، بل يحرر الدماغ من استنزاف محاولة السيطرة على المجهول.' },
+            { id: 'emotion', title: '2. تنظيم المشاعر', practice: 'الصلاة والخشوع والدعاء', mech: 'تنشط العصب الحائر (Vagus Nerve) والجهاز العصبي الباراسمبثاوي، مما يهدئ نبض القلب وينظم المشاعر.', coach: 'شجع العميل على ملاحظة أثر التنفس الهادئ والخشوع في الصلاة على هدوء جسده وقت الضغط.' },
+            { id: 'clarity', title: '3. وضوح الرؤية', practice: 'الاتصال بالله واستحضار الغاية', mech: 'يعزز نشاط القشرة الجبهية الأمامية (Prefrontal Cortex) المسؤولة عن الحكمة واتخاذ القرارات والقيمة الذاتية.', coach: 'ساعد العميل على استعادة الثبات الداخلي قبل اتخاذ القرارات المصيرية.' },
+            { id: 'resilience', title: '4. قوة التحمل (الصمود)', practice: 'استشعار المعنى والحكمة وقت الابتلاء', mech: 'يقوي المسارات العصبية للمرونة النفسية؛ فوجود معنى للألم يقلل المعاناة النفسية بشكل ملحوظ.', coach: 'افتح مساحة للعميل لاستكشاف المعنى خلف التحدي بدلاً من مقاومته بالإنكار.' },
+            { id: 'loneliness', title: '5. علاج الوحدة', practice: 'استشعار معية الله (أنت لست وحدك)', mech: 'يخفف استجابة الألم الاجتماعي في الدماغ ويغمر القلب بشعور عميق بالأمان والانتماء.', coach: 'استثمر سؤال المعية مع العملاء الذين يشعرون بالعزلة النفسية حتى وسط الناس.' }
+          ],
+          evTitle: 'التأصيل العلمي والمرجعيات النفسية والفكرية',
+          evSub: 'مؤسسات علمية عالمية ورواد علم النفس والفكر — مع المرجع الموثّق وكيفية توظيفه في الجلسة:',
+          filters: { all: 'الكل (9)', institutions: 'مؤسسات علمية (3)', thinkers: 'رواد علم النفس والفكر (6)' },
+          instHeading: 'المؤسسات العلمية والطبية العالمية',
+          thinkHeading: 'رواد علم النفس والفكر والتجربة الإنسانية',
+          refLbl: '📖 المرجع الموثّق:',
+          howBtn: '+ كيف تستخدمها في الجلسة؟',
+          hideBtn: '− إخفاء التطبيق',
+          copyBtn: '📋 نسخ المرجع',
+          copiedBtn: '✓ تم النسخ',
+          institutions: [
+            { id: 'inst-0', tag: 'أبحاث طبية ونفسية', name: 'جامعة هارفارد (Harvard University)', quote: 'الإيمان الحقيقي يمنح الإنسان «معنى للحياة + إحساساً عميقاً بالأمان الداخلي».', ref: 'دراسات كلية الصحة العامة بجامعة هارفارد (Harvard T.H. Chan School of Public Health — برنامج الازدهار الإنساني، Tyler VanderWeele).', use: 'ممتازة عند التعامل مع عميل عملي أو علمي يتساءل عن الأثر الملموس للإيمان على الاستقرار النفسي.' },
+            { id: 'inst-1', tag: 'تعريف الصحة الشاملة', name: 'منظمة الصحة العالمية (WHO)', quote: 'البعد الروحي جزء أصيل من تعريف الصحة والرفاه، وليس شيئاً إضافياً.', ref: 'أداة منظمة الصحة العالمية لجودة الحياة (WHOQOL-SRPB: الروحانية والتدين والمعتقدات الشخصية في تقييم الصحة).', use: 'تمنح الكوتش سنداً مهنياً عالمياً لإثبات أن العافية الشاملة لا تكتمل بدون البعد الروحي.' },
+            { id: 'inst-2', tag: 'دراسات المرونة النفسية', name: 'الجمعية الأمريكية لعلم النفس (APA)', quote: 'تؤكد الأبحاث الحديثة ارتباط «المعنى في الحياة» والروحانية بالصمود والمرونة النفسية (Resilience).', ref: 'موسوعة ومجلات الجمعية الأمريكية لعلم النفس (APA Handbook of Psychology, Religion, and Spirituality — Kenneth Pargament).', use: 'فعّالة مع العملاء الذين يمرون بابتلاءات أو تحولات مهنية كبرى لتوضيح دور المعنى في الصمود.' }
+          ],
+          thinkers: [
+            { id: 'th-0', mono: 'VF', role: 'طبيب نفسي ومؤسس العلاج بالمعنى', name: 'فيكتور فرانكل (Viktor Frankl)', quote: '«الإنسان يمكنه تحمل أي شيء إذا كان لديه سبب يعيش من أجله.»', ref: 'كتاب «الإنسان يبحث عن المعنى» (Man\'s Search for Meaning, 1946).', use: 'مثالي مع العملاء الذين يمرون بابتلاء أو أزمة فقدان شغف لإعادة ربطهم بالمعنى.' },
+            { id: 'th-1', mono: 'CJ', role: 'رائد علم النفس التحليلي', name: 'كارل يونغ (Carl Jung)', quote: '«كل مرضاي فوق سن الـ 35 كان سبب مرضهم الأساسي هو فقدان الروحانية.»', ref: 'كتاب «الإنسان الحديث يبحث عن روح» (Modern Man in Search of a Soul, 1933 — الفصل 11).', use: 'قوي جداً مع عملاء منتصف العمر الذين حققوا نجاحاً مادياً لكنهم يعانون من فراغ داخلي.' },
+            { id: 'th-2', mono: 'AM', role: 'عالم نفسي أمريكي', name: 'أبراهام ماسلو (Abraham Maslow)', quote: '«الإنسان الناضج يصل لمرحلة يبحث فيها عن شيء أعلى من نفسه مثل علاقته بالخالق.»', ref: 'كتاب «الآفاق الأبعد للطبيعة البشرية» (The Farther Reaches of Human Nature, 1971).', use: 'يساعد العميل على فهم أن بحثه عن غاية أعلى هو علامة نضج إنساني طبيعي.' },
+            { id: 'th-3', mono: 'WJ', role: 'رائد علم النفس الحديث', name: 'ويليام جيمس (William James)', quote: '«الإيمان قوة حقيقية تغير حياة الإنسان، والروحانية جزء مهم من التوازن النفسي والإنساني.»', ref: 'كتاب «تنوع التجربة الدينية» (The Varieties of Religious Experience, 1902).', use: 'مفيد لإظهار أن علم النفس الحديث اعترف مبكراً بالقوة التحويلية للإيمان.' },
+            { id: 'th-4', mono: 'DW', role: 'فيلسوف ومفكر', name: 'دالاس ويلارد (Dallas Willard)', quote: '«الروح هي مركز الإنسان؛ إذا لم تُغذَّ يختل كل شيء.»', ref: 'كتاب «تجديد القلب» (Renovation of the Heart, 2002 — الفصل العاشر).', use: 'يشرح ببساطة لماذا تفشل الحلول السطحية إذا أُهمل المركز الروحي للإنسان.' },
+            { id: 'th-5', mono: 'OW', role: 'إعلامية ومؤلفة وفاعلة خير', name: 'أوبرا وينفري (Oprah Winfrey)', quote: '«الحياة ذات المعنى لا تقتصر على النجاح المادي، بل ترتبط بالاتصال بالروح والخالق، والامتنان، والصلاة، والتعاطف.»', ref: 'كتاب «ما أعرفه يقيناً» (What I Know For Sure, 2014) وسلسلة Super Soul Sunday.', use: 'نموذج معاصر قريب من الناس يثبت أن النجاح المادي وحده لا يكفي دون الاتصال بالروح.' }
+          ],
+          consensusTitle: '✦ الخلاصة المتفق عليها علمياً وإنسانياً:',
+          consensusText: 'اتفق كل من العلم الحديث، وعلم النفس، والفلاسفة، والتجارب الإنسانية على أن الروحانية ليست شيئاً إضافياً، بل عنصر أساسي في توازن الإنسان ونضجه.'
+        },
+        en: {
+          title: 'Neurobiology of Faith & Scientific Evidence',
+          sub: 'How does spirituality shape the brain and nervous system? And what do global institutions and leading psychologists say?',
+          neuroTitle: 'Interactive Anatomical Neurobiology of Faith Map',
+          neuroSub: 'Click any neural center on the map or list to explore its spiritual practice and neuro-psychological mechanism:',
+          practiceLbl: 'Spiritual Practice:',
+          mechLbl: 'Neuro-Psychological Mechanism:',
+          coachLbl: 'Coaching Application:',
+          neuroNodes: [
+            { id: 'anxiety', title: '1. Anxiety Reduction', practice: 'Tawakkul & Faith in a Higher Power (God)', mech: 'Shifts the burden of total control off the amygdala, lowering chronic threat perception and stress hormones.', coach: 'Clarify that Tawakkul does not replace effort—it frees the brain from exhausting hyper-control.' },
+            { id: 'emotion', title: '2. Emotion Regulation', practice: 'Mindful Prayer (Salah) & Supplication (Dua)', mech: 'Activates the vagus nerve and parasympathetic nervous system, calming heart rate and regulating emotions.', coach: 'Invite clients to notice how unhurried prayer and breathing calm their body during high stress.' },
+            { id: 'clarity', title: '3. Clarity of Vision', practice: 'Connection with God & Higher Purpose', mech: 'Strengthens prefrontal cortex engagement for wiser decision-making, inner steadiness, and self-worth.', coach: 'Help clients anchor in inner steadiness before making major life or career decisions.' },
+            { id: 'resilience', title: '4. Resilience & Endurance', practice: 'Finding Meaning & Wisdom in Trials', mech: 'Reinforces neural pathways of resilience—giving meaning to pain measurably reduces psychological suffering.', coach: 'Hold space for clients to explore meaning within hardship rather than fighting it in denial.' },
+            { id: 'loneliness', title: '5. Healing Loneliness', practice: 'Sensing God\'s Companionship (Ma\'iyyah)', mech: 'Soothes social-pain circuits in the brain and fosters a deep felt sense of safety and belonging.', coach: 'Gently explore Ma\'iyyah with clients who feel isolated even when surrounded by people.' }
+          ],
+          evTitle: 'Scientific & Psychological Evidence Gallery',
+          evSub: 'Global institutions and pioneers of psychology—complete with verified citations and practical session guidance:',
+          filters: { all: 'All (9)', institutions: 'Global Institutions (3)', thinkers: 'Thinkers & Pioneers (6)' },
+          instHeading: 'Global Scientific & Medical Institutions',
+          thinkHeading: 'Pioneers of Psychology, Philosophy & Human Experience',
+          refLbl: '📖 Verified Reference:',
+          howBtn: '+ How to Use in Session?',
+          hideBtn: '− Hide Guidance',
+          copyBtn: '📋 Copy Reference',
+          copiedBtn: '✓ Copied',
+          institutions: [
+            { id: 'inst-0', tag: 'Medical & Psychological Research', name: 'Harvard University', quote: 'Authentic faith provides "meaning in life + a deep sense of inner safety."', ref: 'Harvard T.H. Chan School of Public Health — Human Flourishing Program (Tyler VanderWeele).', use: 'Ideal for analytical or scientifically skeptical clients asking about measurable psychological benefits of faith.' },
+            { id: 'inst-1', tag: 'Holistic Health Definition', name: 'World Health Organization (WHO)', quote: 'The spiritual dimension is an integral part of health and wellbeing, not an optional add-on.', ref: 'WHO Quality of Life Spirituality, Religiousness and Personal Beliefs instrument (WHOQOL-SRPB).', use: 'Provides global professional backing that holistic Al-Afiyah (Wellbeing) includes the spiritual dimension.' },
+            { id: 'inst-2', tag: 'Resilience Studies', name: 'American Psychological Association (APA)', quote: 'Modern research strongly links "meaning in life" and spirituality to psychological resilience.', ref: 'APA Handbook of Psychology, Religion, and Spirituality (Kenneth Pargament).', use: 'Helpful when coaching clients through trials or major transitions to highlight how meaning fuels resilience.' }
+          ],
+          thinkers: [
+            { id: 'th-0', mono: 'VF', role: 'Psychiatrist & Founder of Logotherapy', name: 'Viktor Frankl', quote: '"A person can endure almost any how if they have a why to live for."', ref: 'Man\'s Search for Meaning (1946).', use: 'Powerful with clients facing hardship or burnout to help them reconnect with their deeper "why."' },
+            { id: 'th-1', mono: 'CJ', role: 'Founder of Analytical Psychology', name: 'Carl Jung', quote: '"Among all my patients over 35, the core cause of their illness was the loss of a spiritual outlook."', ref: 'Modern Man in Search of a Soul (1933, Chapter 11).', use: 'Resonates deeply with midlife clients experiencing sudden emptiness despite external success.' },
+            { id: 'th-2', mono: 'AM', role: 'American Psychologist', name: 'Abraham Maslow', quote: '"The mature human reaches a stage of seeking something higher than the self, such as connection with the Creator."', ref: 'The Farther Reaches of Human Nature (1971).', use: 'Normalizes a client\'s longing for transcendence as a natural sign of psychological maturity.' },
+            { id: 'th-3', mono: 'WJ', role: 'Pioneer of Modern Psychology', name: 'William James', quote: '"Faith is a real force that transforms human life, and spirituality is vital for psychological balance."', ref: 'The Varieties of Religious Experience (1902).', use: 'Shows that modern psychology recognized the transformative power of faith from its earliest foundations.' },
+            { id: 'th-4', mono: 'DW', role: 'Philosopher & Author', name: 'Dallas Willard', quote: '"The soul is the center of the human being; if it is not nourished, everything else falls out of balance."', ref: 'Renovation of the Heart (2002, Chapter 10).', use: 'A crisp metaphor explaining why surface fixes fail when the spiritual center is neglected.' },
+            { id: 'th-5', mono: 'OW', role: 'Media Leader, Author & Philanthropist', name: 'Oprah Winfrey', quote: '"A meaningful life is not limited to material success, but tied to connection with spirit and the Creator, gratitude, prayer, and compassion."', ref: 'What I Know For Sure (2014) & Super Soul Sunday.', use: 'A relatable modern voice illustrating that material success alone cannot replace spiritual connection.' }
+          ],
+          consensusTitle: '✦ Scientific & Human Consensus:',
+          consensusText: 'Modern science, psychology, philosophers, and human experience all agree: spirituality is not an optional add-on, but an essential pillar of human balance and maturity.'
+        }
+      },
+
+      m6: {
+        ar: {
+          title: 'حقيبة أدوات كوتش الإحسان (Ihsan Coach Toolkit)',
+          sub: 'أدوات عملية جاهزة للاستخدام المباشر في جلساتك القادمة (3 أدوات أساسية للمحاضرة الأولى):',
+          tabs: ['1. بنك عبارات الاستئذان والتعاقد', '2. بطاقات تحويل الأسئلة (Shift Cards)', '3. خريطة العَرَض إلى الجذر'],
+          copyBtn: '📋 نسخ العبارة',
+          scripts: [
+            { tag: 'الاتفاقية المبدئية', title: 'إدراج البعد الروحي في عقد الكوتشنج', text: '«في جلساتنا معاً، نعمل على أهدافك العملية والنفسية، وبما أننا نؤمن بتكامل الإنسان، يمكننا أيضاً استكشاف البعد الروحي والمعنى متى رغبتِ/رغبتَ في ذلك؛ هل تفضل أن يكون هذا البعد جزءاً من رحلتنا؟»' },
+            { tag: 'الاستئذان أثناء الجلسة', title: 'عند ظهور إشارة وجودية أو فراغ', text: '«أسمع في كلامك سؤالاً أعمق حول المعنى خلف هذا الشعور؛ هل تود أن نستكشفه اليوم من زاوية روحية أعمق، أم نبقيه في إطار الخطوات العملية فقط؟»' },
+            { tag: 'الاستئذان وقت القلق', title: 'الانتقال من السيطرة إلى التوكل', text: '«لقد وضعنا خطة عملية ممتازة؛ هل تسمح لي أن أطرح سؤالاً من زاوية روحية حول علاقتك بالتوكل والتسليم في هذه المرحلة؟»' },
+            { tag: 'تثبيت الحدود المهنية', title: 'طمأنة العميل ضد الوعظ', text: '«دوري هنا ليس الوعظ أو إصدار الأحكام، بل مرافقتك بأسئلة آمنة تساعدك على سماع صوت روحك وعلاقتك بالله بصدق.»' }
+          ],
+          themeFilters: { all: 'الكل', emptiness: 'الفراغ', control: 'القلق والسيطرة', trials: 'الابتلاء', purpose: 'الغاية', loneliness: 'الوحدة' },
+          shiftLabels: { trad: 'سؤال تقليدي', trap: '✕ فخ الوعظ (تجنّبه)', ihsan: '✦ سؤال كوتشنج إحسان' },
+          shiftCards: [
+            { theme: 'emptiness', badge: 'الفراغ', trad: 'ما الهدف الجديد الذي يمكن أن يملأ وقتك وحياتك؟', trap: 'أنت تشعر بالفراغ لأنك مقصر في عباداتك؛ التزم بالذكر وسترتاح.', ihsan: 'ماذا يخبرك هذا الفراغ عما تحتاجه روحك فعلاً في هذه المرحلة من حياتك؟' },
+            { theme: 'control', badge: 'القلق والسيطرة', trad: 'ما خطة الطوارئ التي ستطبقها لتفادي كل المخاطر؟', trap: 'لا تقلق، الرزق بيد الله وعليك أن تتوكل وتنسى الموضوع.', ihsan: 'بعد أن أخذت بالأسباب، ما الذي يجعل التسليم لله صعباً على قلبك اليوم؟' },
+            { theme: 'trials', badge: 'الابتلاء', trad: 'كيف يمكنك تجاوز هذه الأزمة بأقل خسائر ممكنة؟', trap: 'اصبر واحتسب ولا تشتكِ لأن هذا قضاء الله.', ihsan: 'في قلب هذا الابتلاء، ما المعنى أو القوة التي تشعر أن روحك مدعوة لاكتشافها؟' },
+            { theme: 'purpose', badge: 'الغاية', trad: 'أين ترى نفسك مهنياً بعد خمس سنوات؟', trap: 'يجب أن تجعل هدفك الوحيد هو الآخرة وتترك الدنيا.', ihsan: 'ما الأثر الذي لو تركته في حياة الناس لشعرت أن عملك يرضي الله ويملأ قلبك معنى؟' },
+            { theme: 'loneliness', badge: 'الوحدة', trad: 'كيف يمكنك توسيع دائرة علاقاتك الاجتماعية هذا الشهر؟', trap: 'المؤمن لا يشعر بالوحدة أبداً؛ تقرّب من الله ولن تحتاج لأحد.', ihsan: 'في لحظات الشعور بالوحدة، كيف يمكن لاستشعار معية الله أن يغيّر إحساسك بالأمان الداخلي؟' }
+          ],
+          mapHeaders: ['العَرَض النفسي الظاهر', 'البُعد الروحي للاستكشاف (وليس تشخيصاً)', 'سؤال كوتشنج مفتوح'],
+          mapRows: [
+            ['الكمالية والسيطرة المفرطة', 'التوكل والتسليم بعد الأخذ بالأسباب', '«ما الذي تخشى حدوثه لو خففت قبضة السيطرة قليلاً وأسلمت النتيجة لله؟»'],
+            ['الاحتراق والفراغ رغم النجاح', 'المعنى والغاية وتجاوز الذات', '«ما الذي تحتاجه روحك ليعود لعملك طعم البركة والمعنى؟»'],
+            ['القلق المزمن من المستقبل', 'السكينة واليقين بحكمة الله', '«كيف يمكنك استحضار السكينة في قلبك وسط عدم وضوح المستقبل؟»'],
+            ['المقارنة والحسد المستمر', 'الرضا وخصوصية الرزق', '«ما النعم الخاصة بمسارك اليوم التي تستحق الامتنان والرضا؟»'],
+            ['العزلة والشعور بالوحدة', 'استشعار معية الله والترابط الإنساني', '«كيف يبدو يومك عندما تستشعر بصدق أنك لست وحدك؟»']
+          ]
+        },
+        en: {
+          title: 'Ihsan Coach Toolkit',
+          sub: 'Practical, session-ready tools for your very next coaching conversation (3 Core Session 1 Tools):',
+          tabs: ['1. Isti\'dhan & Contracting Scripts', '2. Shift Question Cards', '3. Symptom-to-Root Reference Map'],
+          copyBtn: '📋 Copy Script',
+          scripts: [
+            { tag: 'Initial Agreement', title: 'Including Spirituality in Contracting', text: '"In our coaching together, we\'ll work on your practical and emotional goals. Because we honor the whole person, we can also explore meaning and spirituality whenever you wish—would you like that included in our agreement?"' },
+            { tag: 'In-Session Permission', title: 'When an Existential Cue Appears', text: '"I hear a deeper question of meaning behind what you just shared. Would you like to explore this through a spiritual lens today, or keep our focus on practical steps?"' },
+            { tag: 'Permission Around Anxiety', title: 'Bridging Control to Tawakkul', text: '"We\'ve built a solid practical plan. May I ask a spiritual reflection question about trust and surrendering the outcome at this stage?"' },
+            { tag: 'Setting Safe Boundaries', title: 'Reassuring Against Preaching', text: '"My role here is never to preach or judge, but to hold a safe space with questions that help you listen honestly to your heart and your relationship with God."' }
+          ],
+          themeFilters: { all: 'All', emptiness: 'Emptiness', control: 'Control & Anxiety', trials: 'Trials (Ibtila\')', purpose: 'Purpose', loneliness: 'Loneliness' },
+          shiftLabels: { trad: 'Traditional Question', trap: '✕ Preaching Trap (Avoid)', ihsan: '✦ Ihsan Spiritual Question' },
+          shiftCards: [
+            { theme: 'emptiness', badge: 'Emptiness', trad: 'What new goal could fill your schedule and bring fulfillment?', trap: 'You feel empty because you\'re neglecting worship—just do more Dhikr.', ihsan: 'What is this emptiness telling you about what your soul truly needs right now?' },
+            { theme: 'control', badge: 'Control & Anxiety', trad: 'What contingency plan can you build to eliminate every risk?', trap: 'Stop worrying—provision is written, just trust God.', ihsan: 'After taking your practical steps, what makes surrendering the outcome feel hard right now?' },
+            { theme: 'trials', badge: 'Trials (Ibtila\')', trad: 'How can you get through this crisis with minimal losses?', trap: 'Be patient and stop complaining—this is God\'s decree.', ihsan: 'In the midst of this trial, what deeper meaning or strength is your heart invited to discover?' },
+            { theme: 'purpose', badge: 'Purpose', trad: 'Where do you see yourself professionally in five years?', trap: 'You should only care about the Hereafter and leave worldly goals.', ihsan: 'What impact would make your daily work feel pleasing to God and deeply meaningful?' },
+            { theme: 'loneliness', badge: 'Loneliness', trad: 'How can you expand your social circle this month?', trap: 'A believer never feels lonely—just get closer to God.', ihsan: 'In moments of loneliness, how could sensing God\'s companionship (Ma\'iyyah) shift your inner safety?' }
+          ],
+          mapHeaders: ['Visible Psychological Symptom', 'Exploratory Spiritual Theme (Not Diagnosis)', 'Open Ihsan Coaching Question'],
+          mapRows: [
+            ['Perfectionism & Over-Control', 'Tawakkul & Surrender after effort', '"What do you fear would happen if you loosened your grip and entrusted the outcome to God?"'],
+            ['Burnout & Emptiness Despite Success', 'Meaning, Purpose & Self-Transcendence', '"What does your soul need for your work to feel blessed and meaningful again?"'],
+            ['Chronic Fear of the Future', 'Sakinah & Certainty in God\'s Wisdom', '"How can you invite Sakinah into your heart amid uncertainty?"'],
+            ['Constant Comparison & Envy', 'Rida (Contentment) & Unique Provision', '"What unique blessings in your own journey are asking for gratitude today?"'],
+            ['Isolation & Loneliness', 'God\'s Companionship (Ma\'iyyah)', '"How does your day shift when you genuinely feel you are not alone?"']
+          ]
+        }
+      }
+    };
+
+    // =========================================================================
+    // 4. UTILITIES (TOAST & CLIPBOARD)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(DATA.ui[state.lang].copied);
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & MODAL HANDLERS
+    // =========================================================================
+    function toggleLang() {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      renderApp();
+    }
+
+    function selectSession(id) {
+      state.activeSession = Number(id);
+      closeProgramMap();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setModule(id) {
+      state.activeSession = 1;
+      state.activeModule = Number(id);
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openProgramMap() {
+      const modal = document.getElementById('program-map-modal');
+      const ui = DATA.ui[state.lang];
+      modal.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-soft border border-cardBorder animate-fade-in max-h-[88vh] overflow-y-auto">
+          <div class="flex items-start justify-between gap-4 pb-4 border-b border-cardBorder">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slateDark">${ui.mapTitle}</h2>
+              <p class="text-xs sm:text-sm text-inkMuted mt-1">${ui.mapSub}</p>
+            </div>
+            <button onclick="closeProgramMap()" class="px-3 py-1.5 rounded-xl bg-creamBg hover:bg-goldTint text-slateDark text-xs font-bold border border-cardBorder">${ui.closeBtn}</button>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3 mt-5 items-stretch">
+            ${DATA.sessions.map(s => {
+              const isLive = s.status === 'live';
+              const isActive = state.activeSession === s.id;
+              return `
+                <button onclick="selectSession(${s.id})"
+                  class="h-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border text-start transition-all ${
+                    isActive ? 'bg-slateDark text-white border-goldRoyal' : 'bg-creamBg hover:border-goldRoyal/60 border-cardBorder text-slateDark'
+                  }">
+                  <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${
+                      isLive ? 'bg-goldRoyal text-white' : (isActive ? 'bg-white/15 text-white' : 'bg-white text-inkMuted border border-cardBorder')
+                    }">${s.id}</span>
+                    <div>
+                      <div class="text-xs font-extrabold">${ui.sessionLabel} ${s.id}</div>
+                      <div class="text-[11px] ${isActive ? 'text-white/80' : 'text-inkMuted'} line-clamp-1">${state.lang === 'ar' ? s.ar : s.en}</div>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
+                    isLive ? 'bg-emerald-500/20 text-emerald-700' : 'bg-goldTint text-goldRoyal'
+                  }">${isLive ? ui.liveTag : ui.soonTag}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProgramMap() {
+      const modal = document.getElementById('program-map-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 6. HEADER, MODULE SUB-BAR, FOOTER & COMING SOON RENDERERS
+    // =========================================================================
+    function renderHeader() {
+      const ui = DATA.ui[state.lang];
+      const pct = Math.round((state.activeModule / 6) * 100);
+      document.getElementById('top-header').innerHTML = `
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button onclick="selectSession(1); setModule(1);" aria-label="i Coach Home"
+              class="w-11 h-11 p-1.5 bg-white rounded-xl shadow-sm flex items-center justify-center shrink-0 hover:opacity-95 transition-opacity">
+              ${getBrandLogoSVG('w-full h-full')}
+            </button>
+            <div>
+              <div class="text-sm font-extrabold tracking-tight text-white">${ui.brandTitle}</div>
+              <div class="text-[11px] text-white/75 hidden sm:block">${ui.sessionSub}</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- 10-Session Switcher Dropdown -->
+            <select onchange="selectSession(this.value)" aria-label="Session Switcher"
+              class="bg-slateSub text-white text-xs font-bold rounded-xl px-3 py-2 border border-white/15 focus:border-goldRoyal outline-none cursor-pointer">
+              ${DATA.sessions.map(s => `
+                <option value="${s.id}" ${state.activeSession === s.id ? 'selected' : ''}>
+                  ${ui.sessionLabel} ${s.id} (${s.status === 'live' ? ui.liveTag : ui.soonTag})
+                </option>
+              `).join('')}
+            </select>
+
+            <!-- Program Map Button -->
+            <button onclick="openProgramMap()"
+              class="px-3 py-2 rounded-xl bg-slateSub hover:bg-slateAccent text-[#E5C985] border border-goldRoyal/40 text-xs font-bold transition-all">
+              🗺️ ${ui.programMapBtn}
+            </button>
+
+            <!-- Module Progress Pill -->
+            ${state.activeSession === 1 ? `
+              <div class="hidden sm:flex items-center gap-2 bg-slateSub px-3 py-2 rounded-xl border border-white/10">
+                <span class="text-[11px] font-bold text-white/90">${ui.moduleOf.replace('{x}', state.activeModule)}</span>
+                <div class="w-14 h-1.5 bg-white/15 rounded-full overflow-hidden">
+                  <div class="h-full bg-goldRoyal rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Language Toggle -->
+            <button onclick="toggleLang()"
+              class="px-3.5 py-2 rounded-xl bg-goldRoyal hover:bg-goldHover text-white text-xs font-extrabold transition-all shadow-sm">
+              ${ui.langToggle}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModuleNav() {
+      const nav = document.getElementById('module-nav');
+      if (state.activeSession !== 1) {
+        nav.innerHTML = '';
+        nav.classList.add('hidden');
+        return;
+      }
+      nav.classList.remove('hidden');
+      const mods = DATA.ui[state.lang].modules;
+      nav.innerHTML = `
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          ${mods.map(m => {
+            const active = state.activeModule === m.id;
+            return `
+              <button onclick="setModule(${m.id})"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                  active ? 'bg-goldRoyal text-white shadow-sm' : 'text-white/80 hover:text-white hover:bg-white/10'
+                }">
+                ${m.label}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderBottomNav() {
+      const ui = DATA.ui[state.lang];
+      const prevDisabled = state.activeModule <= 1;
+      const nextDisabled = state.activeModule >= 6;
+      return `
+        <div class="mt-8 pt-5 border-t border-cardBorder flex items-center justify-between gap-3">
+          <button onclick="setModule(${state.activeModule - 1})" ${prevDisabled ? 'disabled' : ''}
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all ${
+              prevDisabled ? 'opacity-40 cursor-not-allowed bg-creamBg border-cardBorder text-inkMuted' : 'bg-white hover:border-goldRoyal text-slateDark border-cardBorder shadow-sm'
+            }">
+            ${state.lang === 'ar' ? '→ ' : '← '}${ui.prevMod}
+          </button>
+          <span class="text-xs font-bold text-inkMuted">${ui.moduleOf.replace('{x}', state.activeModule)}</span>
+          <button onclick="setModule(${state.activeModule + 1})" ${nextDisabled ? 'disabled' : ''}
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+              nextDisabled ? 'opacity-40 cursor-not-allowed bg-creamBg border border-cardBorder text-inkMuted' : 'bg-slateDark hover:bg-slateAccent text-[#E5C985] shadow-sm'
+            }">
+            ${ui.nextMod}${state.lang === 'ar' ? ' ←' : ' →'}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderComingSoon() {
+      const ui = DATA.ui[state.lang];
+      return `
+        <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-10 text-center space-y-6 animate-fade-in">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-goldTint border border-goldRoyal/30 text-xs font-extrabold text-slateDark">
+            <span>✦ ${ui.sessionLabel} ${state.activeSession}</span>
+            <span class="px-2 py-0.5 rounded-full bg-slateDark text-[#E5C985] text-[10px]">${ui.soonTag}</span>
+          </div>
+          <div class="space-y-2 max-w-2xl mx-auto">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slateDark">${ui.comingHeading}</h1>
+            <p class="text-sm sm:text-base text-inkMuted leading-relaxed">${ui.comingDesc}</p>
+          </div>
+          <div class="bg-creamBg border border-cardBorder rounded-2xl p-5 max-w-3xl mx-auto space-y-3">
+            <div class="text-xs font-extrabold text-slateDark">${ui.trackLabel}</div>
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+              ${DATA.sessions.map(s => {
+                const cls = s.id === 1
+                  ? 'bg-slateDark text-white border-slateDark'
+                  : (s.id === state.activeSession ? 'bg-goldRoyal text-white border-goldRoyal' : 'bg-white text-inkMuted border-cardBorder hover:border-goldRoyal');
+                return `<button onclick="selectSession(${s.id})" class="py-2.5 rounded-xl border text-xs font-extrabold transition-all ${cls}">${s.id}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button onclick="selectSession(1)" class="px-5 py-3 rounded-xl bg-slateDark hover:bg-slateAccent text-[#E5C985] text-xs sm:text-sm font-extrabold shadow-sm transition-all">
+              ${state.lang === 'ar' ? '← ' : '→ '}${ui.returnS1}
+            </button>
+            <button onclick="openProgramMap()" class="px-5 py-3 rounded-xl bg-creamBg hover:border-goldRoyal text-slateDark border border-cardBorder text-xs sm:text-sm font-bold transition-all">
+              🗺️ ${ui.programMapBtn}
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderFooter() {
+      const ui = DATA.ui[state.lang];
+      document.getElementById('app-footer').innerHTML = `
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-inkMuted">
+          <div class="font-bold text-slateDark">${ui.footerBrand}</div>
+          <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <span>${ui.footerNote}</span>
+            <span class="hidden sm:inline text-cardBorder">|</span>
+            <span class="font-bold text-slateDark/80">${ui.footerCopy}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. MODULE 1: FOUNDATION & SPIRITUAL INTELLIGENCE
+    // =========================================================================
+    function setGoal(idx) { state.activeGoalIdx = idx; renderMain(); }
+    function setPillar(idx) { state.activePillarIdx = (idx + 5) % 5; renderMain(); }
+
+    function renderModule1() {
+      const d = DATA.m1[state.lang];
+      const goal = d.goals[state.activeGoalIdx];
+      const pillar = d.pillars[state.activePillarIdx];
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <!-- Combined Hero + Why Appreciate Coaching -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-6">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+              <div dir="ltr" class="bg-creamBg border border-cardBorder rounded-2xl p-4 shrink-0 flex flex-col items-center justify-center text-center min-w-[132px]">
+                ${getBrandLogoSVG('w-16 h-14')}
+                <div class="font-en font-extrabold text-lg leading-tight text-[#174B4A] mt-1 tracking-tight">i Coach</div>
+                <div class="font-en font-semibold text-[10px] tracking-[0.18em] uppercase text-[#4A6564] mt-0.5">Ihsan Coach</div>
+              </div>
+              <div class="space-y-2.5 flex-1">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-goldTint border border-goldRoyal/30 text-[11px] font-extrabold text-slateDark">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>${d.pill}
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slateDark">${d.title}</h1>
+                <p class="text-sm text-inkMuted leading-relaxed">${d.sub}</p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  ${d.chips.map(c => `<span class="px-3 py-1 rounded-full bg-creamBg border border-cardBorder text-[11px] font-bold text-slateDark">${c}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-cardBorder" />
+
+            <div class="space-y-4">
+              <h2 class="text-lg font-extrabold text-slateDark">${d.whyTitle}</h2>
+              <div class="grid md:grid-cols-3 gap-4 items-stretch">
+                ${d.whyCards.map(c => `
+                  <div class="h-full flex flex-col rounded-2xl bg-creamBg border border-cardBorder p-5 space-y-2 hover:border-goldRoyal/60 transition-all">
+                    <div class="text-2xl">${c.icon}</div>
+                    <h3 class="font-extrabold text-slateDark text-sm sm:text-base">${c.title}</h3>
+                    <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">${c.text}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- Interactive Goal Reflection -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slateDark">${d.goalTitle}</h2>
+              <p class="text-xs sm:text-sm text-inkMuted mt-1">${d.goalSub}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${d.goals.map((g, i) => `
+                <button onclick="setGoal(${i})"
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all ${
+                    state.activeGoalIdx === i ? 'bg-slateDark text-white border-slateDark shadow-sm' : 'bg-creamBg text-slateDark border-cardBorder hover:border-goldRoyal'
+                  }">
+                  ${g.name}
+                </button>
+              `).join('')}
+            </div>
+            <div class="rounded-2xl bg-goldTint border border-goldRoyal/35 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="font-extrabold text-slateDark text-base">${goal.name}</div>
+                <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">${goal.desc}</p>
+              </div>
+              ${goal.holistic ? `<span class="px-3.5 py-1.5 rounded-full bg-slateDark text-[#E5C985] text-xs font-extrabold shrink-0 self-start sm:self-center">${d.holisticBadge}</span>` : ''}
+            </div>
+          </section>
+
+          <!-- Symmetrical 2-Column Spiritual Intelligence -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-5">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slateDark">${d.sqTitle}</h2>
+              <p class="text-xs sm:text-sm text-inkMuted mt-1">${d.sqSub}</p>
+            </div>
+            <div class="grid lg:grid-cols-12 gap-5 items-stretch">
+              <div class="lg:col-span-5 flex flex-col gap-2.5">
+                ${d.pillars.map((p, i) => {
+                  const active = state.activePillarIdx === i;
+                  return `
+                    <button onclick="setPillar(${i})"
+                      class="w-full text-start p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+                        active ? 'bg-slateDark text-white border-goldRoyal shadow-sm' : 'bg-creamBg hover:border-goldRoyal/60 border-cardBorder text-slateDark'
+                      }">
+                      <div>
+                        <div class="font-extrabold text-sm">${p.title}</div>
+                        <div class="text-[11px] ${active ? 'text-[#E5C985]' : 'text-inkMuted'}">${p.en}</div>
+                      </div>
+                      <span class="text-sm ${active ? 'text-[#E5C985]' : 'text-goldRoyal/60'}">✦</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="lg:col-span-7">
+                <div class="h-full rounded-3xl bg-slateDark text-white p-6 sm:p-7 flex flex-col justify-between gap-6 border border-goldRoyal/30 shadow-soft">
+                  <div class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                      <div>
+                        <div class="text-xs font-bold text-[#E5C985]">${pillar.en}</div>
+                        <h3 class="text-xl sm:text-2xl font-extrabold mt-0.5">${pillar.title}</h3>
+                      </div>
+                      <span class="px-3 py-1 rounded-full bg-white/10 text-[#E5C985] text-xs font-extrabold">${state.activePillarIdx + 1} / 5</span>
+                    </div>
+                    <p class="text-sm sm:text-base text-white/90 leading-relaxed">${pillar.desc}</p>
+                  </div>
+
+                  <div class="space-y-4 mt-auto">
+                    <div class="rounded-2xl bg-goldRoyal/15 border border-goldRoyal/40 p-4 space-y-1">
+                      <div class="text-xs font-extrabold text-[#E5C985]">${d.promptLabel}</div>
+                      <p class="text-xs sm:text-sm text-white font-medium">${pillar.prompt}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                      <button onclick="setPillar(${state.activePillarIdx - 1})" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition-all">${d.prevPillar}</button>
+                      <button onclick="setPillar(${state.activePillarIdx + 1})" class="px-3.5 py-2 rounded-xl bg-goldRoyal hover:bg-goldHover text-white text-xs font-bold transition-all">${d.nextPillar}</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MODULE 2: BOUNDARIES SIMULATOR & REFRAMING LAB
+    // =========================================================================
+    function answerBoundary(idx, choice) { state.boundaryAnswers[idx] = choice; renderMain(); }
+    function resetBoundary() { state.boundaryAnswers = {}; renderMain(); }
+    function setReframingCase(idx) { state.reframingCaseIdx = idx; renderMain(); }
+    function answerReframing(cIdx, qIdx, choice) { state.reframingAnswers[cIdx + '-' + qIdx] = choice; renderMain(); }
+
+    function renderModule2() {
+      const d = DATA.m2[state.lang];
+      const answeredCount = Object.keys(state.boundaryAnswers).length;
+      const correctCount = d.scenarios.reduce((acc, s, i) => acc + (state.boundaryAnswers[i] === s.correct ? 1 : 0), 0);
+      const pct = Math.round((answeredCount / d.scenarios.length) * 100);
+
+      const rCase = d.labCases[state.reframingCaseIdx];
+      let labTotal = 0, labCorrect = 0;
+      d.labCases.forEach((c, ci) => c.questions.forEach((q, qi) => {
+        labTotal++;
+        if (state.reframingAnswers[ci + '-' + qi] === q.type) labCorrect++;
+      }));
+
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <!-- The Pain / WHY & 3 Ethical Gateways -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-6">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slateDark">${d.title}</h1>
+              <p class="text-sm text-inkMuted mt-1">${d.sub}</p>
+            </div>
+            <div class="space-y-4">
+              <h2 class="text-base sm:text-lg font-extrabold text-slateDark">${d.painTitle}</h2>
+              <div class="grid md:grid-cols-3 gap-4 items-stretch">
+                ${d.painCards.map(c => `
+                  <div class="h-full flex flex-col rounded-2xl bg-creamBg border border-cardBorder p-5 space-y-2">
+                    <div class="text-2xl">${c.icon}</div>
+                    <h3 class="font-extrabold text-slateDark text-sm sm:text-base">${c.title}</h3>
+                    <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">${c.text}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="rounded-2xl bg-slateDark text-white p-5 sm:p-6 space-y-2 border border-goldRoyal/30">
+              <div class="text-sm font-extrabold text-[#E5C985]">${d.gateTitle}</div>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-white/90">
+                ${d.gates.map(g => `<li>${g}</li>`).join('')}
+              </ul>
+            </div>
+          </section>
+
+          <!-- Professional Boundaries Simulator -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slateDark">${d.simTitle}</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-0.5">${d.simSub}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-3.5 py-1.5 rounded-full bg-slateDark text-[#E5C985] text-xs font-extrabold">${d.scoreLabel} ${correctCount} / ${d.scenarios.length}</span>
+                <button onclick="resetBoundary()" class="px-3 py-1.5 rounded-xl bg-creamBg hover:border-goldRoyal border border-cardBorder text-xs font-bold text-slateDark">${d.resetBtn}</button>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] font-bold text-inkMuted">
+                <span>${d.answeredLabel} ${answeredCount} / ${d.scenarios.length}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="w-full h-2 bg-creamBg rounded-full overflow-hidden border border-cardBorder">
+                <div class="h-full bg-goldRoyal transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+
+            <!-- 3-Badge Ethical Reference Strip -->
+            <div class="grid md:grid-cols-3 gap-3 items-stretch">
+              ${d.legend.map(l => {
+                const bg = l.key === 'green' ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950' : (l.key === 'yellow' ? 'bg-amber-50/70 border-amber-200 text-amber-950' : 'bg-rose-50/70 border-rose-200 text-rose-950');
+                return `
+                  <div class="h-full flex flex-col rounded-2xl border p-3.5 space-y-1 ${bg}">
+                    <div class="text-xs font-extrabold">${l.dot} ${l.title}</div>
+                    <p class="text-[11px] opacity-85 leading-relaxed">${l.desc}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 4 Scenarios Grid (items-start so expanding one never stretches neighbor) -->
+            <div class="grid md:grid-cols-2 gap-4 items-start">
+              ${d.scenarios.map((sc, i) => {
+                const picked = state.boundaryAnswers[i];
+                const isRight = picked === sc.correct;
+                return `
+                  <div class="rounded-2xl bg-creamBg border border-cardBorder p-5 space-y-4">
+                    <p class="text-xs sm:text-sm font-bold text-slateDark leading-relaxed">${sc.text}</p>
+                    <div class="flex flex-wrap gap-2">
+                      ${['green', 'yellow', 'red'].map(opt => {
+                        const isSelected = picked === opt;
+                        const showDashedHint = picked && !isRight && opt === sc.correct;
+                        let cls = 'bg-white text-slateDark border-cardBorder hover:border-goldRoyal';
+                        if (isSelected) {
+                          cls = opt === 'green' ? 'bg-emerald-600 text-white border-emerald-600' : (opt === 'yellow' ? 'bg-amber-600 text-white border-amber-600' : 'bg-rose-700 text-white border-rose-700');
+                        } else if (showDashedHint) {
+                          cls = 'bg-emerald-50 text-emerald-900 border-2 border-dashed border-emerald-500';
+                        }
+                        return `<button onclick="answerBoundary(${i}, '${opt}')" class="px-3 py-1.5 rounded-full border text-[11px] font-bold transition-all ${cls}">${d.btnLabels[opt]}</button>`;
+                      }).join('')}
+                    </div>
+                    ${picked ? `
+                      <div class="rounded-xl p-4 border space-y-2.5 animate-fade-in ${isRight ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950' : 'bg-rose-50/80 border-rose-200 text-rose-950'}">
+                        <div class="text-xs font-extrabold">${isRight ? d.correctHead : d.wrongHead}</div>
+                        <p class="text-xs leading-relaxed">${sc.fb[picked]}</p>
+                        <div class="rounded-xl bg-white/90 border border-current/15 p-3 text-xs text-slateDark space-y-1">
+                          <div class="font-extrabold text-goldRoyal">${d.sampleLabel}</div>
+                          <p class="font-medium">${sc.sample}</p>
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Reframing Lab -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slateDark">${d.labTitle}</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-0.5">${d.labSub}</p>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-full bg-goldTint border border-goldRoyal/30 text-slateDark text-xs font-extrabold">${d.labScore} ${labCorrect} / ${labTotal}</span>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${d.labCases.map((c, i) => `
+                <button onclick="setReframingCase(${i})"
+                  class="px-4 py-2 rounded-xl text-xs font-bold border transition-all ${
+                    state.reframingCaseIdx === i ? 'bg-slateDark text-white border-slateDark' : 'bg-creamBg text-slateDark border-cardBorder hover:border-goldRoyal'
+                  }">${c.tab}</button>
+              `).join('')}
+            </div>
+
+            <div class="rounded-2xl bg-goldTint border border-goldRoyal/30 p-4 text-sm font-extrabold text-slateDark">
+              ${rCase.quote}
+            </div>
+
+            <div class="space-y-3">
+              ${rCase.questions.map((q, qi) => {
+                const key = state.reframingCaseIdx + '-' + qi;
+                const picked = state.reframingAnswers[key];
+                const isRight = picked === q.type;
+                return `
+                  <div class="rounded-2xl bg-creamBg border border-cardBorder p-4 space-y-3">
+                    <p class="text-xs sm:text-sm font-bold text-slateDark">${q.text}</p>
+                    <div class="flex flex-wrap gap-2">
+                      ${['trad', 'preach', 'ihsan'].map(t => `
+                        <button onclick="answerReframing(${state.reframingCaseIdx}, ${qi}, '${t}')"
+                          class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                            picked === t ? (isRight ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-700 text-white border-rose-700') : 'bg-white text-slateDark border-cardBorder hover:border-goldRoyal'
+                          }">${d.labTypes[t]}</button>
+                      `).join('')}
+                    </div>
+                    ${picked ? `<p class="text-xs font-bold ${isRight ? 'text-emerald-700' : 'text-rose-700'}">${isRight ? '✓ ' : '✕ '}${q.note}</p>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. MODULE 3: AL-AFIYAH (WELLBEING), QURANIC ANCHORS & CLASSIFIER
+    // =========================================================================
+    function toggleQuranCard(idx) {
+      state.expandedQuran[idx] = !state.expandedQuran[idx];
+      renderMain();
+    }
+    function toggleAllQuran() {
+      const anyClosed = [0, 1, 2, 3, 4, 5].some(i => !state.expandedQuran[i]);
+      [0, 1, 2, 3, 4, 5].forEach(i => { state.expandedQuran[i] = anyClosed; });
+      renderMain();
+    }
+    function answerClassifier(idx, val) { state.classifierAnswers[idx] = val; renderMain(); }
+    function resetClassifier() { state.classifierAnswers = {}; renderMain(); }
+
+    function renderModule3() {
+      const d = DATA.m3[state.lang];
+      const allOpen = [0, 1, 2, 3, 4, 5].every(i => state.expandedQuran[i]);
+      const clsCorrect = d.clsItems.reduce((a, it, i) => a + (state.classifierAnswers[i] === it.ans ? 1 : 0), 0);
+
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <!-- Definitions + Hadith Anchor -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-6">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slateDark">${d.title}</h1>
+              <p class="text-sm text-inkMuted mt-1">${d.sub}</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 items-stretch">
+              <div class="h-full flex flex-col rounded-2xl bg-creamBg border border-cardBorder p-5 space-y-2">
+                <h2 class="text-base font-extrabold text-slateDark">${d.mhTitle}</h2>
+                <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">${d.mhText}</p>
+              </div>
+              <div class="h-full flex flex-col rounded-2xl bg-slateDark text-white border border-goldRoyal/40 p-5 space-y-2">
+                <h2 class="text-base font-extrabold text-[#E5C985]">${d.afTitle}</h2>
+                <p class="text-xs sm:text-sm text-white/90 leading-relaxed">${d.afText}</p>
+              </div>
+            </div>
+
+            <!-- Accredited Prophetic Anchor -->
+            <div class="rounded-2xl bg-goldTint border border-goldRoyal/40 p-6 text-center space-y-2.5">
+              <span class="inline-block px-3.5 py-1 rounded-full bg-slateDark text-[#E5C985] text-[11px] font-extrabold">${d.hadithTag}</span>
+              <p class="font-quran text-xl sm:text-2xl font-bold text-slateDark leading-loose">${d.hadithAr}</p>
+              <p class="text-xs font-bold text-goldRoyal">${d.hadithSrc}</p>
+            </div>
+          </section>
+
+          <!-- 6 Expandable Quranic Wellbeing Verse Cards (items-start) -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slateDark">${d.quranTitle}</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-0.5">${d.quranSub}</p>
+              </div>
+              <button onclick="toggleAllQuran()" class="px-4 py-2 rounded-xl bg-creamBg hover:border-goldRoyal border border-cardBorder text-xs font-bold text-slateDark">
+                ${allOpen ? d.collapseAll : d.expandAll}
+              </button>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 items-start">
+              ${d.quranCards.map((q, i) => {
+                const open = !!state.expandedQuran[i];
+                return `
+                  <div class="rounded-2xl border transition-all ${open ? 'bg-white border-goldRoyal shadow-sm' : 'bg-creamBg border-cardBorder hover:border-goldRoyal/60'}">
+                    <button onclick="toggleQuranCard(${i})" class="w-full p-4 flex items-center justify-between gap-3 text-start">
+                      <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${open ? 'bg-slateDark text-[#E5C985]' : 'bg-white text-slateDark border border-cardBorder'}">0${i + 1}</span>
+                        <div>
+                          <div class="font-extrabold text-sm text-slateDark">${q.name}</div>
+                          <div class="text-[11px] font-bold text-goldRoyal">${q.ref}</div>
+                        </div>
+                      </div>
+                      <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-extrabold shrink-0 ${open ? 'bg-goldRoyal text-white' : 'bg-white text-slateDark border border-cardBorder'}">${open ? '−' : '+'}</span>
+                    </button>
+                    ${open ? `
+                      <div class="px-4 pb-4 border-t border-cardBorder pt-3 animate-fade-in min-h-[265px] flex flex-col justify-between gap-3">
+                        <div class="rounded-xl bg-creamBg p-4 text-center space-y-1.5 min-h-[96px] flex flex-col items-center justify-center">
+                          <p class="font-quran text-lg sm:text-xl font-bold text-slateDark leading-loose">${q.ayah}</p>
+                          <p class="text-[11px] italic text-inkMuted">${q.en}</p>
+                        </div>
+                        <p class="text-xs text-inkMuted leading-relaxed"><span class="font-extrabold text-goldRoyal">${d.relLabel}</span> ${q.rel}</p>
+                        <div class="rounded-xl bg-goldTint border border-goldRoyal/30 p-3 text-xs text-slateDark space-y-1 mt-auto">
+                          <div class="font-extrabold text-slateDark">${d.promptLabel}</div>
+                          <p>${q.prompt}</p>
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Spirituality vs Religiosity + Classifier -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-6">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slateDark">${d.srTitle}</h2>
+            <div class="grid md:grid-cols-2 gap-4 items-stretch">
+              <div class="h-full flex flex-col rounded-2xl bg-creamBg border border-cardBorder p-5 space-y-2">
+                <h3 class="font-extrabold text-slateDark">${d.spiritDefTitle}</h3>
+                <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">${d.spiritDef}</p>
+              </div>
+              <div class="h-full flex flex-col rounded-2xl bg-creamBg border border-cardBorder p-5 space-y-2">
+                <h3 class="font-extrabold text-slateDark">${d.religDefTitle}</h3>
+                <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">${d.religDef}</p>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-cardBorder space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-base font-extrabold text-slateDark">${d.clsTitle}</h3>
+                  <p class="text-xs text-inkMuted">${d.clsSub}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-3 py-1 rounded-full bg-slateDark text-[#E5C985] text-xs font-extrabold">${d.clsScore} ${clsCorrect} / ${d.clsItems.length}</span>
+                  <button onclick="resetClassifier()" class="px-3 py-1 rounded-xl bg-creamBg border border-cardBorder text-xs font-bold text-slateDark">${d.clsReset}</button>
+                </div>
+              </div>
+
+              <div class="grid md:grid-cols-2 gap-4 items-start">
+                ${d.clsItems.map((it, i) => {
+                  const picked = state.classifierAnswers[i];
+                  const ok = picked === it.ans;
+                  return `
+                    <div class="rounded-2xl bg-creamBg border border-cardBorder p-4 space-y-3">
+                      <p class="text-xs sm:text-sm font-bold text-slateDark leading-relaxed">${it.text}</p>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${['sp_no_rel', 'rel_no_sp', 'ihsan'].map(k => `
+                          <button onclick="answerClassifier(${i}, '${k}')"
+                            class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
+                              picked === k ? (ok ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-700 text-white border-rose-700') : 'bg-white text-slateDark border-cardBorder hover:border-goldRoyal'
+                            }">${d.clsOpts[k]}</button>
+                        `).join('')}
+                      </div>
+                      ${picked ? `<p class="text-xs font-bold ${ok ? 'text-emerald-700' : 'text-rose-700'}">${ok ? '✓ ' : '✕ '}${it.note}</p>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. MODULE 4: MASLOW, AL-AFIYAH WHEEL (CANVAS + PNG) & ICEBERG
+    // =========================================================================
+    function setMaslow(lvl) { state.activeMaslow = lvl; renderMain(); }
+    function updateWheelScore(key, val) {
+      state.wheelScores[key] = Number(val);
+      const valEl = document.getElementById('val-' + key);
+      if (valEl) valEl.textContent = val;
+      drawAfiyahWheel();
+      updateWheelInsightsDOM();
+    }
+    function toggleCore4() { state.showCore4 = !state.showCore4; renderMain(); }
+    function setIcebergCase(idx) { state.activeIceberg = idx; renderMain(); }
+    function setIcebergLens(lens) { state.icebergLens = lens; renderMain(); }
+
+    function getWheelStats() {
+      const d = DATA.m4[state.lang];
+      const vals = d.spokes.map(s => ({ ...s, val: state.wheelScores[s.key] }));
+      const avg = (vals.reduce((a, b) => a + b.val, 0) / vals.length).toFixed(1);
+      const sortedDesc = [...vals].sort((a, b) => b.val - a.val);
+      const sortedAsc = [...vals].sort((a, b) => a.val - b.val);
+      const status = avg >= 7.5 ? { text: d.statusHigh, cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+        : (avg >= 5.5 ? { text: d.statusMid, cls: 'bg-amber-100 text-amber-800 border-amber-200' }
+        : { text: d.statusLow, cls: 'bg-rose-100 text-rose-800 border-rose-200' });
+      return { avg, status, strengths: sortedDesc.slice(0, 2), focus: sortedAsc.slice(0, 2), spiritualVal: state.wheelScores.spiritual };
+    }
+
+    function buildWheelInsightsHTML() {
+      const d = DATA.m4[state.lang];
+      const st = getWheelStats();
+      return `
+        <div class="rounded-2xl bg-creamBg border border-cardBorder p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-slateDark">${d.insightsTitle}</h3>
+            <span class="px-3 py-1 rounded-full border text-[11px] font-extrabold ${st.status.cls}">${st.status.text}</span>
+          </div>
+          <div class="text-xs font-bold px-3.5 py-2.5 rounded-xl ${st.spiritualVal >= 7 ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'}">
+            ✦ ${st.spiritualVal >= 7 ? d.anchorStrong : d.anchorWeak}
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3 text-xs">
+            <div class="bg-white rounded-xl border border-cardBorder p-3 space-y-1.5">
+              <div class="font-extrabold text-emerald-700">${d.strengthsLabel}</div>
+              ${st.strengths.map(x => `<div class="flex justify-between font-bold text-slateDark"><span>${x.label}</span><span>${x.val}/10</span></div>`).join('')}
+            </div>
+            <div class="bg-white rounded-xl border border-cardBorder p-3 space-y-1.5">
+              <div class="font-extrabold text-goldRoyal">${d.focusLabel}</div>
+              ${st.focus.map(x => `
+                <div class="space-y-0.5">
+                  <div class="flex justify-between font-bold text-slateDark"><span>${x.label}</span><span>${x.val}/10</span></div>
+                  <p class="text-[11px] text-inkMuted">${x.tip}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateWheelInsightsDOM() {
+      const box = document.getElementById('wheel-insights-box');
+      if (box) box.innerHTML = buildWheelInsightsHTML();
+      const avgEl = document.getElementById('wheel-avg-val');
+      if (avgEl) avgEl.textContent = getWheelStats().avg;
+    }
+
+    function drawAfiyahWheel(targetCanvas, isExport) {
+      const canvas = targetCanvas || document.getElementById('afiyah-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const d = DATA.m4[state.lang];
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      if (isExport) {
+        ctx.fillStyle = '#FAF8F4';
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      const cx = W / 2;
+      const cy = isExport ? H / 2 + 34 : H / 2;
+      const maxR = Math.min(W, H) * (isExport ? 0.31 : 0.34);
+      const count = d.spokes.length;
+
+      // Concentric rings
+      for (let r = 2; r <= 10; r += 2) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, (maxR * r) / 10, 0, Math.PI * 2);
+        ctx.strokeStyle = r === 10 ? '#1E2C32' : '#E5DEC9';
+        ctx.lineWidth = r === 10 ? 1.8 : 1;
+        ctx.stroke();
+      }
+
+      // Spokes & Labels
+      d.spokes.forEach((sp, i) => {
+        const angle = -Math.PI / 2 + (i * Math.PI * 2) / count;
+        const x2 = cx + Math.cos(angle) * maxR;
+        const y2 = cy + Math.sin(angle) * maxR;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = (state.showCore4 && sp.core4) ? '#B38E44' : '#DCD4C2';
+        ctx.lineWidth = (state.showCore4 && sp.core4) ? 2.2 : 1;
+        ctx.stroke();
+
+        // Label with generous outer padding
+        const lx = cx + Math.cos(angle) * (maxR + 28);
+        const ly = cy + Math.sin(angle) * (maxR + 24);
+        ctx.font = '700 12px ' + (state.lang === 'ar' ? 'Cairo, sans-serif' : 'Plus Jakarta Sans, sans-serif');
+        ctx.fillStyle = (state.showCore4 && sp.core4) ? '#9A7835' : '#1E2C32';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sp.label, lx, ly);
+      });
+
+      // Data polygon
+      ctx.beginPath();
+      d.spokes.forEach((sp, i) => {
+        const angle = -Math.PI / 2 + (i * Math.PI * 2) / count;
+        const dist = (maxR * state.wheelScores[sp.key]) / 10;
+        const px = cx + Math.cos(angle) * dist;
+        const py = cy + Math.sin(angle) * dist;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(179, 142, 68, 0.25)';
+      ctx.fill();
+      ctx.strokeStyle = '#B38E44';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Data points
+      d.spokes.forEach((sp, i) => {
+        const angle = -Math.PI / 2 + (i * Math.PI * 2) / count;
+        const dist = (maxR * state.wheelScores[sp.key]) / 10;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(angle) * dist, cy + Math.sin(angle) * dist, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = sp.key === 'spiritual' ? '#1E2C32' : '#B38E44';
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      // Spiritual Hub badge
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.fillStyle = '#1E2C32';
+      ctx.fill();
+      ctx.strokeStyle = '#B38E44';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#E5C985';
+      ctx.font = '800 12px Plus Jakarta Sans, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(state.wheelScores.spiritual), cx, cy);
+    }
+
+    function downloadWheelPNG() {
+      const exp = document.createElement('canvas');
+      exp.width = 720;
+      exp.height = 760;
+      const ctx = exp.getContext('2d');
+      drawAfiyahWheel(exp, true);
+
+      // Stamp header & stats
+      const st = getWheelStats();
+      ctx.fillStyle = '#1E2C32';
+      ctx.fillRect(0, 0, 720, 78);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 20px Plus Jakarta Sans, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('i Coach | Ihsan Coach — Al-Afiyah (Wellbeing) Wheel', 360, 34);
+      ctx.fillStyle = '#E5C985';
+      ctx.font = '700 13px Cairo, Plus Jakarta Sans, sans-serif';
+      ctx.fillText(`${DATA.m4[state.lang].avgLabel} ${st.avg} / 10  •  ${st.status.text}`, 360, 58);
+
+      const link = document.createElement('a');
+      link.download = 'iCoach-Al-Afiyah-Wheel.png';
+      link.href = exp.toDataURL('image/png');
+      link.click();
+      showToast(DATA.ui[state.lang].downloaded);
+    }
+
+    function renderModule4() {
+      const d = DATA.m4[state.lang];
+      const activeM = d.maslowLevels.find(m => m.lvl === state.activeMaslow) || d.maslowLevels[0];
+      const st = getWheelStats();
+      const ice = d.iceCases[state.activeIceberg];
+      const isIhsan = state.icebergLens === 'ihsan';
+
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <!-- Maslow's Updated Hierarchy -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-5">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slateDark">${d.title}</h1>
+              <p class="text-sm text-inkMuted mt-1">${d.sub}</p>
+            </div>
+            <div class="pt-2 space-y-3">
+              <h2 class="text-lg font-extrabold text-slateDark">${d.maslowTitle}</h2>
+              <p class="text-xs sm:text-sm text-inkMuted">${d.maslowSub}</p>
+              <div class="grid lg:grid-cols-12 gap-5 items-center pt-2">
+                <div class="lg:col-span-7 flex flex-col items-center gap-2">
+                  ${d.maslowLevels.map((m, idx) => {
+                    const widths = ['w-[52%]', 'w-[62%]', 'w-[72%]', 'w-[82%]', 'w-[91%]', 'w-full'];
+                    const active = state.activeMaslow === m.lvl;
+                    const isApex = m.lvl === 6;
+                    return `
+                      <button onclick="setMaslow(${m.lvl})"
+                        class="${widths[idx]} py-2.5 px-4 rounded-xl text-xs font-extrabold border transition-all text-center ${
+                          active ? 'bg-slateDark text-[#E5C985] border-goldRoyal shadow-sm scale-[1.02]'
+                          : (isApex ? 'bg-goldTint text-slateDark border-goldRoyal/60 hover:bg-goldRoyal hover:text-white' : 'bg-creamBg text-slateDark border-cardBorder hover:border-goldRoyal')
+                        }">
+                        ${m.name}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="lg:col-span-5">
+                  <div class="rounded-2xl bg-slateDark text-white p-6 space-y-3 border border-goldRoyal/40">
+                    <span class="inline-block px-3 py-1 rounded-full bg-goldRoyal/20 text-[#E5C985] text-[11px] font-extrabold">Level ${activeM.lvl} / 6</span>
+                    <h3 class="text-lg font-extrabold">${activeM.name}</h3>
+                    <p class="text-xs sm:text-sm text-white/90 leading-relaxed">${activeM.desc}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Interactive Al-Afiyah (Wellbeing) Wheel -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slateDark">${d.wheelTitle}</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-0.5">${d.wheelSub}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="toggleCore4()" class="px-3.5 py-2 rounded-xl bg-goldRoyal hover:bg-goldHover text-white text-xs font-bold transition-all">
+                  ${state.showCore4 ? d.core4On : d.core4Off}
+                </button>
+                <button onclick="downloadWheelPNG()" class="px-3.5 py-2 rounded-xl bg-slateDark hover:bg-slateAccent text-[#E5C985] text-xs font-bold transition-all">
+                  ${d.downloadBtn}
+                </button>
+              </div>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-6 space-y-2.5">
+                ${d.spokes.map(sp => `
+                  <div class="rounded-xl px-4 py-2.5 border ${sp.core4 ? 'bg-goldTint/70 border-goldRoyal/40' : 'bg-creamBg border-cardBorder'}">
+                    <div class="flex items-center justify-between text-xs font-extrabold text-slateDark mb-1.5">
+                      <span>${sp.key === 'spiritual' ? '✦ ' : ''}${sp.label}</span>
+                      <span id="val-${sp.key}" class="text-goldRoyal">${state.wheelScores[sp.key]}</span>
+                    </div>
+                    <input type="range" min="1" max="10" value="${state.wheelScores[sp.key]}"
+                      oninput="updateWheelScore('${sp.key}', this.value)" class="w-full" />
+                  </div>
+                `).join('')}
+                <p class="text-[11px] text-inkMuted pt-1">${d.core4Note}</p>
+              </div>
+
+              <div class="lg:col-span-6 flex flex-col items-center space-y-3">
+                <div class="bg-creamBg border border-cardBorder rounded-2xl p-2 w-full flex justify-center">
+                  <canvas id="afiyah-canvas" width="440" height="440" class="max-w-full h-auto"></canvas>
+                </div>
+                <div class="text-sm font-extrabold text-slateDark">
+                  ${d.avgLabel} <span id="wheel-avg-val" class="text-goldRoyal">${st.avg}</span> / 10
+                </div>
+              </div>
+            </div>
+
+            <div id="wheel-insights-box">${buildWheelInsightsHTML()}</div>
+          </section>
+
+          <!-- Interactive Iceberg Simulator -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-5">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slateDark">${d.iceTitle}</h2>
+              <p class="text-xs sm:text-sm text-inkMuted mt-0.5">${d.iceSub}</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${d.iceCases.map((c, i) => `
+                <button onclick="setIcebergCase(${i})"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+                    state.activeIceberg === i ? 'bg-slateDark text-[#E5C985] border-goldRoyal shadow-sm' : 'bg-creamBg text-slateDark border-cardBorder hover:border-goldRoyal'
+                  }">${c.tab}</button>
+              `).join('')}
+            </div>
+
+            <!-- Visual Iceberg Split -->
+            <div class="rounded-3xl overflow-hidden border border-cardBorder shadow-sm">
+              <!-- Above the Surface -->
+              <div class="bg-[#F2F8FC] p-5 sm:p-6 space-y-2">
+                <span class="inline-block px-3 py-1 rounded-full bg-white border border-sky-200 text-sky-900 text-[11px] font-extrabold">${d.aboveTag}</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slateDark">${ice.symptomTitle}</h3>
+                <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">${ice.symptomDesc}</p>
+              </div>
+              <!-- Waterline -->
+              <div class="bg-[#CBEBFF] py-1.5 px-4 text-center text-[11px] font-extrabold text-sky-950 border-y border-sky-300">
+                ${d.waterline}
+              </div>
+              <!-- Below the Surface -->
+              <div class="bg-slateDark text-white p-5 sm:p-6 space-y-3">
+                <span class="inline-block px-3 py-1 rounded-full bg-goldRoyal/20 border border-goldRoyal/40 text-[#E5C985] text-[11px] font-extrabold">${d.belowTag}</span>
+                <p class="text-xs sm:text-sm text-white/90 leading-relaxed font-medium">${ice.rootDesc}</p>
+                <div class="rounded-xl bg-white/10 border border-white/15 p-3.5 text-center">
+                  <p class="font-quran text-base sm:text-lg font-bold text-[#E5C985]">${ice.ayah}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Toggle the Lens Comparison -->
+            <div class="rounded-2xl bg-creamBg border border-cardBorder p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs sm:text-sm font-extrabold text-slateDark">${d.lensLabel}</span>
+                <div class="inline-flex rounded-xl bg-white border border-cardBorder p-1 gap-1">
+                  <button onclick="setIcebergLens('surface')"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${!isIhsan ? 'bg-slateDark text-white' : 'text-inkMuted hover:text-slateDark'}">${d.lensSurface}</button>
+                  <button onclick="setIcebergLens('ihsan')"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${isIhsan ? 'bg-goldRoyal text-white' : 'text-inkMuted hover:text-slateDark'}">${d.lensIhsan}</button>
+                </div>
+              </div>
+
+              <div class="grid md:grid-cols-2 gap-4 items-stretch">
+                <div class="h-full flex flex-col rounded-2xl p-4 space-y-1.5 ${isIhsan ? 'bg-slateDark text-white border border-goldRoyal/40' : 'bg-white text-slateDark border border-cardBorder'}">
+                  <div class="text-xs font-extrabold ${isIhsan ? 'text-[#E5C985]' : 'text-inkMuted'}">${d.coachQLabel}</div>
+                  <p class="text-xs sm:text-sm font-bold leading-relaxed">${isIhsan ? ice.ihsanQ : ice.surfaceQ}</p>
+                </div>
+                <div class="h-full flex flex-col rounded-2xl p-4 space-y-1.5 ${isIhsan ? 'bg-emerald-50/80 text-emerald-950 border border-emerald-200' : 'bg-amber-50/80 text-amber-950 border border-amber-200'}">
+                  <div class="text-xs font-extrabold ${isIhsan ? 'text-emerald-800' : 'text-amber-800'}">${d.impactLabel}</div>
+                  <p class="text-xs sm:text-sm leading-relaxed">${isIhsan ? ice.ihsanImpact : ice.surfaceImpact}</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. MODULE 5: NEUROBIOLOGY OF FAITH & SCIENTIFIC EVIDENCE
+    // =========================================================================
+    function setNeuro(idx) { state.activeNeuro = idx; renderMain(); }
+    function setEvidenceFilter(f) { state.evidenceFilter = f; renderMain(); }
+    function toggleEvidenceDrawer(id) { state.openEvidence[id] = !state.openEvidence[id]; renderMain(); }
+    function copyEvidence(id, text) {
+      copyText(text);
+      state.copiedId = id;
+      renderMain();
+      setTimeout(() => {
+        if (state.copiedId === id) {
+          state.copiedId = null;
+          renderMain();
+        }
+      }, 2000);
+    }
+
+    function renderModule5() {
+      const d = DATA.m5[state.lang];
+      const node = d.neuroNodes[state.activeNeuro];
+      const showInst = state.evidenceFilter === 'all' || state.evidenceFilter === 'institutions';
+      const showThink = state.evidenceFilter === 'all' || state.evidenceFilter === 'thinkers';
+
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <!-- Interactive Anatomical Neurobiology of Faith Map -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-6">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slateDark">${d.title}</h1>
+              <p class="text-sm text-inkMuted mt-1">${d.sub}</p>
+            </div>
+            <div class="space-y-2">
+              <h2 class="text-lg font-extrabold text-slateDark">${d.neuroTitle}</h2>
+              <p class="text-xs sm:text-sm text-inkMuted">${d.neuroSub}</p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+              <!-- Refined Medical-Illustration Anatomical SVG -->
+              <div class="lg:col-span-5 bg-[#162227] rounded-3xl p-4 sm:p-5 flex items-center justify-center border border-goldRoyal/35 shadow-soft relative overflow-hidden">
+                <svg viewBox="0 0 300 380" class="w-full max-w-[300px] h-auto" xmlns="http://www.w3.org/2000/svg" aria-label="Anatomical Neurobiology of Faith Map">
+                  <defs>
+                    <pattern id="neuroGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#4B6B73" stroke-opacity="0.14" stroke-width="0.7"/>
+                    </pattern>
+                    <radialGradient id="heartAura" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#E5C985" stop-opacity="0.55"/>
+                      <stop offset="55%" stop-color="#B38E44" stop-opacity="0.18"/>
+                      <stop offset="100%" stop-color="#B38E44" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="brainGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#56A39B" stop-opacity="0.32"/>
+                      <stop offset="100%" stop-color="#56A39B" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
+
+                  <!-- Technical Blueprint Grid Backdrop -->
+                  <rect x="0" y="0" width="300" height="380" fill="url(#neuroGrid)" rx="16"/>
+                  <circle cx="150" cy="108" r="88" fill="none" stroke="#648891" stroke-opacity="0.16" stroke-dasharray="3 5"/>
+                  <circle cx="155" cy="282" r="64" fill="none" stroke="#B38E44" stroke-opacity="0.18" stroke-dasharray="2 4"/>
+
+                  <!-- Ambient Glows -->
+                  <circle cx="148" cy="102" r="56" fill="url(#brainGlow)"/>
+                  <circle cx="155" cy="282" r="52" fill="url(#heartAura)"/>
+
+                  <!-- Realistic Side-Profile Human Head, Face, Neck, Collarbone & Upper Torso -->
+                  <path d="M142 30
+                           C104 30, 82 56, 82 96
+                           C82 122, 92 142, 102 158
+                           L100 198
+                           C72 208, 48 228, 38 268
+                           L34 366 L262 366 L256 266
+                           C248 232, 224 214, 194 202
+                           L192 178
+                           C198 175, 204 170, 206 163
+                           C208 156, 204 152, 210 148
+                           C214 145, 212 140, 208 138
+                           C215 135, 218 131, 212 126
+                           L221 118
+                           C224 115, 222 110, 217 107
+                           L207 95
+                           C208 62, 184 30, 142 30 Z"
+                    fill="#1D2D34" stroke="#648891" stroke-width="1.6" stroke-linejoin="round"/>
+
+                  <!-- Subtle Clavicle & Ribcage Guide Lines -->
+                  <path d="M98 224 Q148 238 196 224" fill="none" stroke="#648891" stroke-opacity="0.45" stroke-width="1.2"/>
+                  <path d="M84 268 Q148 258 214 268" fill="none" stroke="#4B6B73" stroke-opacity="0.3" stroke-width="1"/>
+                  <path d="M78 302 Q148 294 220 302" fill="none" stroke="#4B6B73" stroke-opacity="0.25" stroke-width="1"/>
+
+                  <!-- Anatomical Brain Silhouette with Cerebral Cortex Folds (Gyri/Sulci) -->
+                  <path d="M146 48
+                           C116 48, 98 66, 98 92
+                           C98 112, 110 124, 126 126
+                           C132 134, 144 138, 152 134
+                           C166 134, 178 124, 184 112
+                           C194 106, 196 90, 190 76
+                           C184 58, 168 48, 146 48 Z"
+                    fill="#162227" stroke="#648891" stroke-width="1.5"/>
+                  <!-- Cortex Sulci/Gyri Lines -->
+                  <path d="M116 74 C126 66, 142 68, 150 78 C158 68, 174 72, 180 84" fill="none" stroke="#56A39B" stroke-opacity="0.45" stroke-width="1.1" stroke-linecap="round"/>
+                  <path d="M108 94 C120 88, 134 94, 144 102 C154 94, 168 96, 178 104" fill="none" stroke="#56A39B" stroke-opacity="0.45" stroke-width="1.1" stroke-linecap="round"/>
+                  <path d="M124 112 C136 108, 150 112, 162 118" fill="none" stroke="#56A39B" stroke-opacity="0.4" stroke-width="1.1" stroke-linecap="round"/>
+                  <!-- Brainstem & Spinal/Vagus Tract -->
+                  <path d="M136 126 C134 146, 132 172, 132 212" fill="none" stroke="#648891" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+
+                  <!-- Multi-Branch Glowing Neural & Vagus Nerve Circuit Pathways -->
+                  <!-- Node 3 (Prefrontal Clarity) -> Brain-Heart -->
+                  <path d="M174 78 C166 112, 162 170, 158 258" fill="none"
+                    stroke="${state.activeNeuro === 2 ? '#E5C985' : '#4B6B73'}"
+                    stroke-width="${state.activeNeuro === 2 ? '2.8' : '1.2'}"
+                    class="${state.activeNeuro === 2 ? 'pathway-active' : ''}"/>
+                  <!-- Node 1 (Limbic Anxiety Reduction) -> Autonomic -->
+                  <path d="M148 98 C152 138, 154 190, 155 262" fill="none"
+                    stroke="${state.activeNeuro === 0 ? '#E5C985' : '#4B6B73'}"
+                    stroke-width="${state.activeNeuro === 0 ? '2.8' : '1.2'}"
+                    class="${state.activeNeuro === 0 ? 'pathway-active' : ''}"/>
+                  <!-- Node 4 (Brain-Heart Resilience Axis) -->
+                  <path d="M116 96 C112 146, 118 214, 144 268" fill="none"
+                    stroke="${state.activeNeuro === 3 ? '#E5C985' : '#4B6B73'}"
+                    stroke-width="${state.activeNeuro === 3 ? '2.8' : '1.2'}"
+                    class="${state.activeNeuro === 3 ? 'pathway-active' : ''}"/>
+                  <!-- Node 2 (Vagus Nerve Emotion Regulation) -->
+                  <path d="M138 134 C144 176, 148 218, 152 268" fill="none"
+                    stroke="${state.activeNeuro === 1 ? '#E5C985' : '#56A39B'}"
+                    stroke-width="${state.activeNeuro === 1 ? '3.2' : '1.6'}"
+                    class="${state.activeNeuro === 1 ? 'pathway-active' : ''}"/>
+
+                  <!-- Refined Anatomical Heart & Cardiac Plexus (Not a cartoon heart) -->
+                  <g transform="translate(154, 282)">
+                    <!-- Aortic arch & vessels -->
+                    <path d="M-4 -24 C-4 -36, 10 -36, 12 -22 M-10 -20 L-10 -30 M4 -24 L6 -33" fill="none" stroke="#B38E44" stroke-opacity="0.7" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- Anatomical ventricular/atrial contour -->
+                    <path d="M-14 -16 C-22 -4, -18 16, -2 28 C12 24, 22 10, 18 -6 C16 -16, 8 -22, -2 -20 C-8 -20, -12 -18, -14 -16 Z"
+                      fill="${state.activeNeuro === 4 ? '#B38E44' : '#244A4D'}"
+                      stroke="#E5C985" stroke-width="1.6"/>
+                    <!-- Cardiac plexus luminous rings -->
+                    <circle cx="0" cy="4" r="14" fill="none" stroke="#E5C985" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="2 3"/>
+                    <circle cx="0" cy="4" r="24" fill="none" stroke="#E5C985" stroke-opacity="0.25" stroke-width="1"/>
+                  </g>
+
+                  <!-- 5 Interactive Clickable Numbered Nodes -->
+                  <!-- 3: Prefrontal Cortex (Clarity of Vision) -->
+                  <g onclick="setNeuro(2)" class="cursor-pointer">
+                    <circle cx="174" cy="78" r="11" fill="${state.activeNeuro === 2 ? '#B38E44' : '#162227'}" stroke="#E5C985" stroke-width="2" class="${state.activeNeuro === 2 ? 'neuro-node-active' : ''}"/>
+                    <text x="174" y="82" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800">3</text>
+                  </g>
+                  <!-- 1: Limbic System (Anxiety Reduction) -->
+                  <g onclick="setNeuro(0)" class="cursor-pointer">
+                    <circle cx="148" cy="98" r="11" fill="${state.activeNeuro === 0 ? '#B38E44' : '#162227'}" stroke="#E5C985" stroke-width="2" class="${state.activeNeuro === 0 ? 'neuro-node-active' : ''}"/>
+                    <text x="148" y="102" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800">1</text>
+                  </g>
+                  <!-- 4: Resilience Axis -->
+                  <g onclick="setNeuro(3)" class="cursor-pointer">
+                    <circle cx="116" cy="96" r="11" fill="${state.activeNeuro === 3 ? '#B38E44' : '#162227'}" stroke="#E5C985" stroke-width="2" class="${state.activeNeuro === 3 ? 'neuro-node-active' : ''}"/>
+                    <text x="116" y="100" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800">4</text>
+                  </g>
+                  <!-- 2: Vagus Nerve (Emotion Regulation) -->
+                  <g onclick="setNeuro(1)" class="cursor-pointer">
+                    <circle cx="144" cy="186" r="11" fill="${state.activeNeuro === 1 ? '#B38E44' : '#162227'}" stroke="#E5C985" stroke-width="2" class="${state.activeNeuro === 1 ? 'neuro-node-active' : ''}"/>
+                    <text x="144" y="190" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800">2</text>
+                  </g>
+                  <!-- 5: Cardiac Plexus / Heart Center (Healing Loneliness) -->
+                  <g onclick="setNeuro(4)" class="cursor-pointer">
+                    <circle cx="154" cy="286" r="11.5" fill="${state.activeNeuro === 4 ? '#B38E44' : '#162227'}" stroke="#E5C985" stroke-width="2" class="${state.activeNeuro === 4 ? 'neuro-node-active' : ''}"/>
+                    <text x="154" y="290" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800">5</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Controls & Dual-Layer Detail Card -->
+              <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+                <div class="flex flex-wrap gap-2">
+                  ${d.neuroNodes.map((n, i) => `
+                    <button onclick="setNeuro(${i})"
+                      class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+                        state.activeNeuro === i ? 'bg-slateDark text-[#E5C985] border-goldRoyal' : 'bg-creamBg text-slateDark border-cardBorder hover:border-goldRoyal'
+                      }">${n.title}</button>
+                  `).join('')}
+                </div>
+                <div class="flex-1 flex flex-col justify-between rounded-2xl bg-creamBg border border-cardBorder p-5 space-y-3">
+                  <h3 class="text-base sm:text-lg font-extrabold text-slateDark">${node.title}</h3>
+                  <div class="rounded-xl bg-white border border-cardBorder p-3.5 space-y-1">
+                    <div class="text-[11px] font-extrabold text-goldRoyal">${d.practiceLbl}</div>
+                    <p class="text-xs sm:text-sm font-bold text-slateDark">${node.practice}</p>
+                  </div>
+                  <div class="rounded-xl bg-white border border-cardBorder p-3.5 space-y-1">
+                    <div class="text-[11px] font-extrabold text-slateDark">${d.mechLbl}</div>
+                    <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">${node.mech}</p>
+                  </div>
+                  <div class="rounded-xl bg-goldTint border border-goldRoyal/35 p-3.5 space-y-1 mt-auto">
+                    <div class="text-[11px] font-extrabold text-slateDark">✦ ${d.coachLbl}</div>
+                    <p class="text-xs sm:text-sm text-slateDark leading-relaxed">${node.coach}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Scientific & Psychological Evidence Gallery -->
+          <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slateDark">${d.evTitle}</h2>
+                <p class="text-xs sm:text-sm text-inkMuted mt-0.5">${d.evSub}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${['all', 'institutions', 'thinkers'].map(f => `
+                  <button onclick="setEvidenceFilter('${f}')"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
+                      state.evidenceFilter === f ? 'bg-slateDark text-white border-slateDark' : 'bg-creamBg text-slateDark border-cardBorder hover:border-goldRoyal'
+                    }">${d.filters[f]}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            ${showInst ? `
+              <div class="space-y-3">
+                <h3 class="text-sm font-extrabold text-slateDark">● ${d.instHeading}</h3>
+                <div class="grid md:grid-cols-3 gap-4 items-stretch">
+                  ${d.institutions.map(item => {
+                    const isOpen = !!state.openEvidence[item.id];
+                    const isCopied = state.copiedId === item.id;
+                    return `
+                      <div class="h-full flex flex-col rounded-2xl bg-slateDark text-white border border-goldRoyal/40 p-5 shadow-sm">
+                        <div class="space-y-2">
+                          <span class="inline-block px-2.5 py-0.5 rounded-full bg-goldRoyal/20 text-[#E5C985] text-[10px] font-extrabold">${item.tag}</span>
+                          <h4 class="text-sm sm:text-base font-extrabold">${item.name}</h4>
+                          <p class="text-xs sm:text-sm text-white/90 leading-relaxed">${item.quote}</p>
+                        </div>
+                        <div class="mt-auto pt-4 space-y-3">
+                          <div class="rounded-xl bg-white/10 border border-white/10 p-3 text-[11px] text-white/85 leading-relaxed">
+                            <span class="font-extrabold text-[#E5C985]">${d.refLbl}</span> ${item.ref}
+                          </div>
+                          ${isOpen ? `<div class="rounded-xl bg-goldRoyal/20 border border-goldRoyal/40 p-3 text-xs text-white animate-fade-in">${item.use}</div>` : ''}
+                          <div class="flex items-center justify-between gap-2 pt-1">
+                            <button onclick="toggleEvidenceDrawer('${item.id}')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-[#E5C985] transition-all">${isOpen ? d.hideBtn : d.howBtn}</button>
+                            <button data-copy-id="${item.id}" onclick="copyEvidenceById('${item.id}')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white transition-all">${isCopied ? d.copiedBtn : d.copyBtn}</button>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${showThink ? `
+              <div class="space-y-3">
+                <h3 class="text-sm font-extrabold text-slateDark">● ${d.thinkHeading}</h3>
+                <div class="grid md:grid-cols-3 gap-4 items-stretch">
+                  ${d.thinkers.map(item => {
+                    const isOpen = !!state.openEvidence[item.id];
+                    const isCopied = state.copiedId === item.id;
+                    return `
+                      <div class="h-full flex flex-col rounded-2xl bg-creamBg border border-cardBorder hover:border-goldRoyal/60 p-5 transition-all">
+                        <div class="space-y-3">
+                          <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-full bg-slateDark text-[#E5C985] border-2 border-goldRoyal flex items-center justify-center text-xs font-extrabold shrink-0 shadow-sm">${item.mono}</div>
+                            <div>
+                              <div class="text-[11px] font-bold text-goldRoyal">${item.role}</div>
+                              <h4 class="text-sm font-extrabold text-slateDark">${item.name}</h4>
+                            </div>
+                          </div>
+                          <p class="text-xs sm:text-sm text-slateDark/90 leading-relaxed font-medium">${item.quote}</p>
+                        </div>
+                        <div class="mt-auto pt-4 space-y-3">
+                          <div class="rounded-xl bg-white border border-cardBorder p-3 text-[11px] text-inkMuted leading-relaxed">
+                            <span class="font-extrabold text-goldRoyal">${d.refLbl}</span> ${item.ref}
+                          </div>
+                          ${isOpen ? `<div class="rounded-xl bg-goldTint border border-goldRoyal/35 p-3 text-xs text-slateDark animate-fade-in">${item.use}</div>` : ''}
+                          <div class="flex items-center justify-between gap-2 pt-1">
+                            <button onclick="toggleEvidenceDrawer('${item.id}')" class="px-3 py-1.5 rounded-xl bg-white hover:border-goldRoyal border border-cardBorder text-[11px] font-bold text-slateDark transition-all">${isOpen ? d.hideBtn : d.howBtn}</button>
+                            <button onclick="copyEvidenceById('${item.id}')" class="px-3 py-1.5 rounded-xl bg-white hover:border-goldRoyal border border-cardBorder text-[11px] font-bold text-slateDark transition-all">${isCopied ? d.copiedBtn : d.copyBtn}</button>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Closing Consensus Banner -->
+            <div class="rounded-2xl bg-goldTint border border-goldRoyal/40 p-5 text-center space-y-1">
+              <div class="text-xs font-extrabold text-goldRoyal">${d.consensusTitle}</div>
+              <p class="text-sm sm:text-base font-extrabold text-slateDark">${d.consensusText}</p>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function copyEvidenceById(id) {
+      const d = DATA.m5[state.lang];
+      const all = [...d.institutions, ...d.thinkers];
+      const found = all.find(x => x.id === id);
+      if (found) copyEvidence(id, `${found.name}: ${found.quote} (${found.ref})`);
+    }
+
+    // =========================================================================
+    // 12. MODULE 6: IHSAN COACH TOOLKIT (3 TABS ONLY)
+    // =========================================================================
+    function setToolkitTab(idx) { state.activeToolkitTab = idx; renderMain(); }
+    function setShiftTheme(theme) { state.shiftTheme = theme; renderMain(); }
+    function copyToolkitScript(idx) { copyText(DATA.m6[state.lang].scripts[idx].text); }
+
+    function renderModule6() {
+      const d = DATA.m6[state.lang];
+      let content = '';
+
+      if (state.activeToolkitTab === 0) {
+        content = `
+          <div class="grid md:grid-cols-2 gap-4 items-stretch">
+            ${d.scripts.map((sc, i) => `
+              <div class="h-full flex flex-col justify-between gap-4 rounded-2xl bg-creamBg border border-cardBorder p-5">
+                <div class="space-y-2">
+                  <span class="inline-block px-3 py-1 rounded-full bg-goldTint border border-goldRoyal/30 text-[11px] font-extrabold text-goldRoyal">${sc.tag}</span>
+                  <h3 class="text-sm sm:text-base font-extrabold text-slateDark">${sc.title}</h3>
+                  <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">${sc.text}</p>
+                </div>
+                <div class="mt-auto pt-1">
+                  <button onclick="copyToolkitScript(${i})" class="px-3.5 py-2 rounded-xl bg-white hover:border-goldRoyal border border-cardBorder text-xs font-bold text-slateDark transition-all">${d.copyBtn}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (state.activeToolkitTab === 1) {
+        const filtered = state.shiftTheme === 'all' ? d.shiftCards : d.shiftCards.filter(c => c.theme === state.shiftTheme);
+        content = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap gap-2">
+              ${Object.keys(d.themeFilters).map(k => `
+                <button onclick="setShiftTheme('${k}')"
+                  class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
+                    state.shiftTheme === k ? 'bg-slateDark text-white border-slateDark' : 'bg-creamBg text-slateDark border-cardBorder hover:border-goldRoyal'
+                  }">${d.themeFilters[k]}</button>
+              `).join('')}
+            </div>
+            <div class="space-y-4">
+              ${filtered.map(card => `
+                <div class="rounded-2xl bg-creamBg border border-cardBorder p-5 space-y-3">
+                  <span class="inline-block px-3 py-1 rounded-full bg-goldTint border border-goldRoyal/30 text-[11px] font-extrabold text-goldRoyal">${card.badge}</span>
+                  <div class="grid md:grid-cols-3 gap-3 text-xs items-stretch">
+                    <div class="h-full flex flex-col rounded-xl bg-white border border-cardBorder p-3.5 space-y-1">
+                      <div class="font-extrabold text-inkMuted">${d.shiftLabels.trad}</div>
+                      <p class="text-slateDark leading-relaxed">${card.trad}</p>
+                    </div>
+                    <div class="h-full flex flex-col rounded-xl bg-rose-50/70 border border-rose-200 p-3.5 space-y-1">
+                      <div class="font-extrabold text-rose-800">${d.shiftLabels.trap}</div>
+                      <p class="text-rose-950 leading-relaxed">${card.trap}</p>
+                    </div>
+                    <div class="h-full flex flex-col rounded-xl bg-slateDark text-white border border-goldRoyal/40 p-3.5 space-y-1">
+                      <div class="font-extrabold text-[#E5C985]">${d.shiftLabels.ihsan}</div>
+                      <p class="text-white/95 leading-relaxed font-medium">${card.ihsan}</p>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        content = `
+          <div class="overflow-x-auto rounded-2xl border border-cardBorder">
+            <table class="w-full text-start border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slateDark text-[#E5C985]">
+                  ${d.mapHeaders.map(h => `<th class="p-3.5 font-extrabold text-start">${h}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-cardBorder bg-white">
+                ${d.mapRows.map(r => `
+                  <tr class="hover:bg-creamBg/70">
+                    <td class="p-3.5 font-bold text-slateDark">${r[0]}</td>
+                    <td class="p-3.5 font-bold text-goldRoyal">${r[1]}</td>
+                    <td class="p-3.5 text-inkMuted">${r[2]}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      return `
+        <section class="bg-white rounded-3xl border border-cardBorder shadow-card p-6 sm:p-8 space-y-6 animate-fade-in">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slateDark">${d.title}</h1>
+            <p class="text-sm text-inkMuted mt-1">${d.sub}</p>
+          </div>
+          <div class="flex flex-wrap gap-2 border-b border-cardBorder pb-4">
+            ${d.tabs.map((t, i) => `
+              <button onclick="setToolkitTab(${i})"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border transition-all ${
+                  state.activeToolkitTab === i ? 'bg-slateDark text-[#E5C985] border-goldRoyal shadow-sm' : 'bg-creamBg text-slateDark border-cardBorder hover:border-goldRoyal'
+                }">${t}</button>
+            `).join('')}
+          </div>
+          ${content}
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 13. MAIN RENDER & INITIALIZATION
+    // =========================================================================
+    function renderMain() {
+      const main = document.getElementById('main-content');
+      if (state.activeSession !== 1) {
+        main.innerHTML = renderComingSoon();
+        return;
+      }
+      let html = '';
+      if (state.activeModule === 1) html = renderModule1();
+      else if (state.activeModule === 2) html = renderModule2();
+      else if (state.activeModule === 3) html = renderModule3();
+      else if (state.activeModule === 4) html = renderModule4();
+      else if (state.activeModule === 5) html = renderModule5();
+      else if (state.activeModule === 6) html = renderModule6();
+
+      main.innerHTML = html + renderBottomNav();
+
+      if (state.activeModule === 4) {
+        requestAnimationFrame(() => drawAfiyahWheel());
+      }
+    }
+
+    function renderApp() {
+      renderHeader();
+      renderModuleNav();
+      renderMain();
+      renderFooter();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
